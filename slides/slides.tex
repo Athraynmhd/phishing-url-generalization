@@ -125,7 +125,7 @@ EBBU$\rightarrow$HP: LightGBM F1 \res{F1AALGBMALL} internal $\rightarrow$ \key{\
 HP$\rightarrow$EBBU: \res{F1BBLGBMALL} $\rightarrow$ \textcolor{warn}{\textbf{\res{F1BALGBMALL}}} (drop \res{DropBLGBMALL} pp).
 \end{frame}
 
-\begin{frame}{RQ2: does stability help? Only in one direction}
+\begin{frame}{RQ2: stability helps in the hard direction only}
 \begin{itemize}
 \item Matched-$k$ STABLE-PI $-$ MEAN-PI on target TEST F1 (pre-specified, 4 contrasts):
   \begin{itemize}
@@ -135,7 +135,7 @@ HP$\rightarrow$EBBU: \res{F1BBLGBMALL} $\rightarrow$ \textcolor{warn}{\textbf{\r
 \item But versus \key{ALL 37 features} on HP$\rightarrow$EBBU: STABLE-PI \textcolor{warn}{\res{SecBARFSTABLEALL}} (RF), \textcolor{warn}{\res{SecBALGBMSTABLEALL}} (LightGBM)
 \end{itemize}
 \begin{alertblock}{Reading}
-Stability \emph{reduces the damage} of compression; it does \emph{not} make a compact model transfer as well as ALL.
+Stability \emph{reduces the loss} from compression; compact models still trail ALL across datasets.
 \end{alertblock}
 \end{frame}
 
@@ -213,12 +213,12 @@ Component & Definition (fixed before running, D-41) \\
 \bottomrule
 \end{tabular}
 \vspace{2mm}
-\begin{alertblock}{Setting (be explicit)}
-Selection uses labelled \textbf{FIT of both collections}; models are fitted on source FIT only; thresholds from source VAL; transfer on \textbf{target VAL}. Not source-only, not zero-shot; TEST never read.
+\begin{alertblock}{Setting: multi-source}
+Selection uses labelled \textbf{FIT of both collections}; models are fitted on source FIT only; thresholds from source VAL; transfer on \textbf{target VAL}. TEST is never read.
 \end{alertblock}
 \end{frame}
 
-\begin{frame}{C1--C2: reversed cues are robust, but the strongest one is also the most useful}
+\begin{frame}{C1--C2: the robust reversals include the most useful cue}
 \begin{columns}[T]
 \column{0.5\textwidth}
 \includegraphics[width=\linewidth]{fig_dagafs_scores.pdf}
@@ -258,12 +258,12 @@ Selection uses labelled \textbf{FIT of both collections}; models are fitted on s
 \end{itemize}
 \end{frame}
 
-\begin{frame}{What the five components show}
+\begin{frame}{Component findings}
 \begin{block}{Works}
 \key{C1 cross-source evidence}: a compact subset chosen with both collections transfers far better than a source-only subset, at about half the extraction cost. \key{C4} exposes the trade-off; \key{C5} blocks a harmful ensemble.
 \end{block}
 \begin{alertblock}{Does not work}
-\key{C2 marginal direction gate}: it finds real reversals, but removing the reversed subdomain count costs more than it saves. A marginal reversal $\neq$ non-transferable for tree ensembles.
+\key{C2 marginal direction gate}: it finds real reversals, but removing the reversed subdomain count costs more than it saves, because the tree ensembles still use it.
 \end{alertblock}
 \small\textbf{Limits:} uses target-collection FIT labels for selection; one split, 3 seeds; post-hoc compact-subset evaluation; no third source.
 \end{frame}
@@ -272,7 +272,7 @@ Selection uses labelled \textbf{FIT of both collections}; models are fitted on s
 \section{Discussion}
 \begin{frame}{Discussion}
 \begin{block}{Did we get what we wanted?}
-Partly. STABLE-PI beat MEAN-PI in the hard direction, neutral in the other; a source-only compact model did \emph{not} keep ALL-feature transfer. With cross-source evidence a 12-feature subset did, for RF. The direction gate, the most novel component, did not help. We do get a clear \key{mechanism}: period-dependent (HTTPS) and reversed (subdomain) cues.
+Partly. STABLE-PI beat MEAN-PI in the hard direction, neutral in the other; a source-only compact model did \emph{not} keep ALL-feature transfer. With cross-source evidence a \res{hKI}-feature subset did, for RF. The direction gate, the most novel component, did not help. The errors point to a plausible \key{mechanism}: period-dependent (HTTPS) and reversed (subdomain) cues.
 \end{block}
 \begin{block}{What we would do differently}
 Pre-register LogReg and the HTTPS rule as baselines; analyse class-conditional differences of both sources \emph{before} designing selectors; plan a third source; report AP-based contrasts next to F1 to separate ranking from threshold transfer.
@@ -291,7 +291,7 @@ Pre-register LogReg and the HTTPS rule as baselines; analyse class-conditional d
 \end{enumerate}
 \vspace{1em}
 \begin{block}{Take-home}
-Lexical detectors transfer \emph{asymmetrically}. Stability must be measured \key{across sources}, not inside one; but a cue whose marginal direction flips can still be useful, so it should not simply be removed.
+Lexical detectors transfer \emph{asymmetrically}. Select features with evidence from \key{more than one source}, and keep cues whose marginal direction flips: tree ensembles can still use them.
 \end{block}
 \end{frame}
 

@@ -1,0 +1,276 @@
+% Audit progres proyek UAS. Angka penelitian dibaca dari macro naskah (tidak diketik ulang).
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx,array}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\input{../../manuscript/corrected/generated/macros.tex}
+\input{../../manuscript/corrected/generated/ext_macros.tex}
+\input{../../manuscript/corrected/generated/dagafs_macros.tex}
+
+\definecolor{ok}{HTML}{1a7f4b}
+\definecolor{part}{HTML}{b26a00}
+\definecolor{no}{HTML}{b3261e}
+\definecolor{ink2}{HTML}{52514e}
+\definecolor{box}{HTML}{f3f2ee}
+\newcommand{\OK}{\textcolor{ok}{\textbf{Sesuai}}}
+\newcommand{\PART}{\textcolor{part}{\textbf{Sebagian}}}
+\newcommand{\NO}{\textcolor{no}{\textbf{Belum}}}
+\newcommand{\PASS}{\textcolor{ok}{\textbf{Lulus}}}
+\newcommand{\NOTE}{\textcolor{part}{\textbf{Catatan}}}
+\newcommand{\pytestresult}{87 tes lulus (511 detik, dijalankan ulang 27 Nov setelah revisi naskah dan slide)}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\setlist{itemsep=1pt,topsep=2pt,leftmargin=1.4em}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\bagian}[2]{\clearpage{\Large\bfseries #1\par}\vspace{1pt}{\color{ink2}#2\par}\vspace{2pt}\hrule\vspace{4pt}}
+\newcommand{\kata}[1]{\par\vspace{2pt}\colorbox{box}{\parbox{\dimexpr\linewidth-2\fboxsep}{\vspace{2pt}\small\textit{Yang bisa diucapkan:} ``#1''\vspace{2pt}}}\par\vspace{2pt}}
+
+\begin{document}
+
+{\LARGE\bfseries Cerita dan Audit Progres Proyek UAS}\par\vspace{2pt}
+{\large DA-GAFS: Direction- and Generalization-Aware Feature Selection for Cross-Source Phishing URL Detection}\par\vspace{4pt}
+{\small\color{ink2} Tanggal audit: 26 November 2026 \quad$\cdot$\quad Commit yang diaudit: \texttt{3e43623} (\texttt{main}, sudah di-push) \quad$\cdot$\quad Freeze \texttt{\res{freezeHash}} \quad$\cdot$\quad Kategori: General Machine Learning}
+
+\vspace{6pt}
+\colorbox{box}{\parbox{\dimexpr\linewidth-2\fboxsep}{\vspace{3pt}
+\textbf{Kesimpulan.} Secara teknis dan ilmiah, isi tugas \textbf{sudah lengkap dan sesuai}: laporan IEEE (10 halaman isi), notebook, kode teruji, slide, tautan dataset dan arahan lima komponen pembimbing sudah ada dan terverifikasi. Yang \textbf{belum selesai adalah bagian tim dan administrasi}: nama anggota masih placeholder, anggota kedua belum punya commit atau akses ke repo, serta proposal dan progress report belum ada di repo. Tidak ada commit baru sejak 16 November 2026.
+\vspace{3pt}}}
+
+\vspace{4pt}
+{\small\textbf{Isi dokumen.} \textbf{Bagian A} adalah cerita proyek yang bisa langsung dipakai saat presentasi: apa yang kami buat, jurnal acuan, dataset, alur progres dari awal sampai hari ini, dan kesiapan presentasi beserta alur bicara 15 menit. \textbf{Bagian B} adalah hasil audit: kesesuaian dengan tugas, integritas teknis, status hasil, kelemahan dan rencana tindakan.}
+
+% =====================================================================
+\section{Kami sedang membuat apa?}
+\textbf{Masalahnya.} Phishing adalah tautan palsu yang meniru situs asli, misalnya bank, email atau toko daring, untuk mencuri kata sandi. Salah satu pertahanan termurah adalah \emph{detektor URL}: model machine learning yang menilai sebuah tautan hanya dari teks URL-nya, tanpa membuka halamannya. Ciri yang dilihat antara lain panjang URL, jumlah titik, jumlah subdomain, ada tidaknya HTTPS, dan kata seperti ``login'' atau ``verify''. Di paper, akurasi detektor seperti ini biasanya tinggi, tetapi hampir selalu diukur \emph{di dalam satu dataset}: model dilatih dan diuji pada koleksi URL yang sama.
+
+\textbf{Pertanyaan kami.} Di dunia nyata, detektor dilatih pada satu koleksi lalu dipakai pada aliran URL yang berbeda. Maka kami bertanya: \emph{berapa banyak akurasi yang tersisa ketika model dipindahkan ke dataset lain yang domainnya benar-benar berbeda? Dan kalau jumlah fitur dipangkas supaya model lebih ringan, apakah hasilnya makin buruk?}
+
+\kata{Bayangkan satpam yang hafal ciri-ciri penipu di satu kota, lalu dipindah ke kota lain. Sebagian ciri tetap berlaku, sebagian tidak, dan ada ciri yang maknanya justru terbalik. Kami mengukur hal itu untuk detektor URL phishing, lalu membangun cara memilih ciri yang lebih tahan dipindah.}
+
+\textbf{Yang kami hasilkan.}
+\begin{enumerate}
+\item \textbf{Benchmark yang adil.} Dua dataset publik kami bersihkan sampai tidak ada satu domain pun yang muncul di kedua dataset, atau di dua partisi data sekaligus. Transfer diuji dua arah.
+\item \textbf{Perbandingan dua cara memilih fitur} dari bukti yang sama (\emph{permutation importance}): fitur yang \emph{rata-rata paling penting} (MEAN-PI) lawan fitur yang \emph{paling stabil} antar lipatan data (STABLE-PI). Keduanya diuji pada Random Forest dan LightGBM.
+\item \textbf{Analisis penyebab}: baseline, ablation HTTPS dan error analysis yang menjelaskan mengapa transfer gagal di satu arah.
+\item \textbf{DA-GAFS}: metode seleksi fitur dengan lima komponen sesuai arahan pembimbing, beserta ablation setiap komponen.
+\item \textbf{Paket kerja lengkap}: paper format IEEE, notebook, kode Python teruji dan slide.
+\end{enumerate}
+Kategori tugas: \emph{General Machine Learning (application project)}. Ini proyek penerapan dan evaluasi, bukan reproduksi paper dan bukan algoritme baru.
+
+% =====================================================================
+\section{Jurnal yang kami gunakan}
+Tugas meminta dua paper utama yang berusia paling lama lima tahun. Kami memakai dua paper berikut.
+
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.4cm}YY}
+\toprule
+Paper & Isinya & Yang kami ambil \\
+\midrule
+\textbf{Paper utama 1.} M.~Sánchez-Paniagua, E.~Fidalgo, E.~Alegre, W.~Al-Nabki, V.~González-Castro, ``Phishing URL Detection: A Real-Case Scenario Through Login URLs,'' \emph{IEEE Access}, vol.~10, hlm.~42949--42960, 2022. \newline{\footnotesize doi: \url{10.1109/ACCESS.2022.3168681}}
+& Membandingkan berbagai model deteksi URL, termasuk Random Forest dan LightGBM. Paper ini menunjukkan bahwa ketika URL login yang sah ikut dimasukkan, masalahnya jauh lebih sulit daripada yang terlihat di dataset lama. Dataset EBBU-2017 juga mereka periksa. Pipeline terbaik mereka memakai TF-IDF/n-gram karakter dengan logistic regression.
+& Pilihan model (RF dan LightGBM) dan fitur leksikal. Juga peringatan bahwa akurasi di dataset lama terlalu optimistis. Ini motivasi kami untuk menguji model di luar dataset asalnya. \\
+\addlinespace
+\textbf{Paper utama 2.} F.~Rashid, B.~Doyle, S.~C.~Han, S.~Seneviratne, ``Phishing URL detection generalisation using Unsupervised Domain Adaptation,'' \emph{Computer Networks}, vol.~245, 110398, 2024. \newline{\footnotesize doi: \url{10.1016/j.comnet.2024.110398}}
+& Meneliti generalisasi detektor URL lintas sumber data. Mereka mengatasinya dengan \emph{unsupervised domain adaptation} (UDA), yang memakai data target tanpa label. Dataset HP berasal dari repositori penulis paper ini.
+& Pertanyaan generalisasi lintas sumber dan dataset HP. Bedanya, tahap beku kami lebih ketat: data target \emph{tidak dipakai sama sekali}, bahkan tanpa label. \\
+\bottomrule
+\end{tabularx}
+
+\textbf{Pendukung lain.} Dua studi 2026 yang paling dekat dengan kami menjadi pembanding: Kanon dkk.\ (stabilitas fitur lintas dataset) dan Misiek \& Hyla (XGBoost dengan validasi lintas dataset). Sahingoz dkk.\ (2019) hanya dirujuk sebagai asal dataset EBBU-2017; paper ini terlalu tua untuk dijadikan paper utama. Selebihnya rujukan metodologi: Random Forest, LightGBM, permutation importance, stability selection, kebocoran data dalam ML, dan bias seleksi fitur.
+
+\kata{Kami tidak mereproduksi atau mengklaim mengalahkan kedua paper itu. Kami mengambil model yang mereka pakai lalu menguji pertanyaan yang mereka angkat, yaitu generalisasi lintas dataset, dalam kondisi yang lebih ketat: domain terpisah, dua arah, dan tanpa data target.}
+
+% =====================================================================
+\section{Dataset yang kami gunakan}
+Kami memakai \textbf{dua dataset publik}. Keduanya diunduh dari commit GitHub yang dipin, dicatat hash-nya, dan tidak diredistribusi karena lisensi datanya tidak jelas.
+
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.3cm}YY}
+\toprule
+ & \textbf{A: EBBU-2017} & \textbf{B: HP (HISPAR--Phishstats)} \\
+\midrule
+Asal & Sahingoz dkk.\ (2019); repo \texttt{ebubekirbbr/pdd}, commit \texttt{90b394d} & Rashid dkk.\ (2024); repo \texttt{fariza25/PhishingURLDetection}, commit \texttt{ff9f1f5} \\
+Isi & URL sah dan phishing yang dikumpulkan sekitar 2017; label diambil dari nama file & URL sah dari daftar HISPAR dan URL phishing dari feed Phishstats \\
+Jumlah awal & \res{nAn} URL (\res{nAbenign} sah, \res{nAphishing} phishing) & \res{nBn} URL (\res{nBbenign} sah, \res{nBphishing} phishing) \\
+Duplikat dibuang & \res{dupA} & \res{dupB} \\
+Dibuang karena domainnya ada di kedua dataset & \res{purgeA} & \res{purgeB} \\
+\textbf{Kohort akhir} & \textbf{\res{cAn}} URL dari \res{groupsA} domain & \textbf{\res{cBn}} URL dari \res{groupsB} domain \\
+FIT / VAL / TEST & \res{splitAFIT} / \res{splitAVAL} / \res{splitATEST} & \res{splitBFIT} / \res{splitBVAL} / \res{splitBTEST} \\
+\bottomrule
+\end{tabularx}
+
+\textbf{Cara kami menyiapkan data, dalam lima langkah.}
+\begin{enumerate}
+\item \textbf{Unduh dan kunci.} File diunduh dari commit yang dipin, lalu ukuran dan hash SHA-256 dicatat. Jumlah baris cocok dengan yang diharapkan. Label HP dicek silang: salinan EBBU di repo HP sama dengan dataset A pada \res{labelJoin} URL, dengan kesepakatan label \res{labelAgree}\%.
+\item \textbf{Rapikan tanpa internet.} URL dinormalisasi secara offline; tidak ada URL dari dataset yang pernah dibuka. Duplikat dibuang.
+\item \textbf{Kelompokkan per domain.} Setiap URL diberi \emph{registered domain}, misalnya \texttt{paypal.com}, memakai snapshot Public Suffix List yang dibekukan.
+\item \textbf{Buang domain yang dipakai bersama.} Ada \res{sharedGroups} domain yang muncul di kedua dataset. Semua URL dari domain itu dihapus dari \emph{keduanya}, supaya model tidak sekadar ``mengenali'' domain yang sudah pernah dilihat.
+\item \textbf{Bagi per domain.} Data dibagi kira-kira 60/20/20 menjadi FIT (latih), VAL (kalibrasi) dan TEST (uji akhir), tanpa domain yang dipakai bersama antar partisi. TEST hanya dibuka \emph{sekali} oleh modul evaluasi, setelah seluruh protokol dibekukan.
+\end{enumerate}
+Dari setiap URL kami ambil \textbf{\res{gNfeat} fitur leksikal}, yaitu angka yang dihitung langsung dari teks URL (panjang, jumlah titik, label host, subdomain, HTTPS, kata kunci, dan sebagainya).
+
+\kata{Dua dataset ini kami buat benar-benar terpisah: tidak ada satu domain pun yang muncul di keduanya. Jadi kalau model berhasil di dataset kedua, itu karena polanya memang berlaku umum, bukan karena model sudah hafal domainnya.}
+
+% =====================================================================
+\section{Cerita progres: dari pertanyaan sampai DA-GAFS}
+Progres kami bisa diceritakan sebagai enam babak. Setiap babak menjawab pertanyaan dan sekaligus memunculkan pertanyaan untuk babak berikutnya.
+
+\textbf{Babak 1 --- Fondasi (15 Nov, commit \texttt{a6c9919}).} Kami menulis rencana penelitian (PRD) dan setiap keputusan dicatat di \texttt{docs/decisions.md} sebelum dijalankan. Lalu kami membangun paket Python \texttt{phishresearch}: pengunduhan dan audit data, ekstraksi \res{gNfeat} fitur, dan dua cara seleksi fitur, yaitu MEAN-PI dan STABLE-PI. Banyak fitur yang dipakai ($k$) dipilih dengan nested cross-validation per domain. Threshold ditetapkan di VAL sumber dengan batas false positive 1\%. Semua konfigurasi, split dan model dikunci dengan hash (\emph{freeze} \texttt{\res{freezeHash}}) sebelum TEST dibuka.
+
+\textbf{Babak 2 --- Eksperimen utama (15 Nov, commit \texttt{1111efd}).} TEST dibuka sekali. Hasil pertama yang mengejutkan: \textbf{transfer tidak simetris}. Model yang dilatih di EBBU tetap bagus di HP (LightGBM F1 \res{F1ABLGBMALL}). Sebaliknya, model yang dilatih di HP jatuh ketika dipakai di EBBU (LightGBM \res{F1BALGBMALL}, RF \res{F1BARFALL}), padahal di HP sendiri F1-nya \res{F1BBLGBMALL}. STABLE-PI mengalahkan MEAN-PI pada $k$ yang sama, tetapi \emph{hanya di arah sulit} (\res{DeltaBARF} untuk RF, \res{DeltaBALGBM} untuk LightGBM). Meski begitu, belum ada subset yang menyamai pemakaian semua fitur, dan penghematan waktunya kecil. Pertanyaan baru pun muncul: \emph{kenapa arah HP$\rightarrow$EBBU begitu sulit?}
+
+\textbf{Babak 3 --- Audit diri dan koreksi (16 Nov, commit \texttt{5b0fc52}).} Sebelum dipublikasikan, kami mengaudit pekerjaan sendiri dan menemukan dua masalah pada analisis SHAP lama. Pertama, analisis itu membaca label TEST di luar modul evaluasi. Kedua, sebagian residual additivity melebihi toleransi. Jalur lama kami blok, SHAP dihitung ulang tanpa label TEST dan dilabeli eksploratori, dan jejaknya tetap disimpan. Angka klasifikasi utama tidak terpengaruh. Kode, hasil dan naskah yang sudah dikoreksi kemudian dipublikasikan ke GitHub.
+
+\kata{Kami menemukan kesalahan kami sendiri, memperbaikinya, dan tidak menghapus jejaknya. Angka utama tidak berubah karena hanya modul evaluasi yang boleh membaca TEST.}
+
+\textbf{Babak 4 --- Mencari penyebab (16 Nov, commit \texttt{f90046a}).} Untuk menjawab ``kenapa'', kami menambahkan RQ5, yang hanya memakai data FIT/VAL. Ada tiga temuan kunci. Pertama, satu aturan sederhana ``bukan HTTPS berarti phishing'' saja sudah mencapai F1 \res{xRuleTgtA} di HP; sinyal ini bergantung pada era dataset. Kedua, logistic regression runtuh lintas dataset (F1 \res{xLRTgtA}). Ketiga, \res{xNFlip} dari \res{xNEda} fitur \textbf{berbalik arah}: di satu dataset nilainya lebih tinggi pada URL phishing, di dataset lain justru lebih tinggi pada URL sah. Stabilitas yang diukur di dalam satu dataset tidak mungkin melihat pembalikan ini. Pada babak ini kami juga menambahkan baseline, error analysis dan slide presentasi, dan menyesuaikan laporan dengan ketentuan tugas.
+
+\textbf{Babak 5 --- Arahan pembimbing: DA-GAFS (16 Nov, commit \texttt{3e43623}).} Pembimbing meminta kontribusi difokuskan pada lima komponen. Kami membangunnya sebagai DA-GAFS dan menguji setiap komponen:
+\begin{itemize}
+\item \textbf{C1 Stabilitas lintas sumber}: seberapa sering fitur masuk 12 besar di kedua dataset.
+\item \textbf{C2 Konsistensi arah}: fitur yang arahnya berbalik antar dataset diberi skor nol. Ditemukan \res{gNConflict} fitur yang berbalik secara konsisten (\res{gConflictList}); tandanya bertahan di 100\% replikasi bootstrap.
+\item \textbf{C3 Ranking terpadu}: menggabungkan importance, stabilitas dan arah menjadi satu skor.
+\item \textbf{C4 Optimasi akurasi vs biaya}: memilih subset termurah yang akurasinya paling jauh 0,01 di bawah yang terbaik.
+\item \textbf{C5 Ensemble sadar generalisasi}: memilih kombinasi model termurah dengan aturan yang sama.
+\end{itemize}
+Hasilnya jujur dua sisi. \textbf{Yang tidak berhasil:} fitur yang berbalik arah ternyata juga fitur lintas sumber terpenting (\res{gTopI}). Tanpa fitur itu, akurasi lintas sumber turun ke \res{gAPnoTop} (dibanding \res{gAPbestI}). Akibatnya C4 menolak memangkas ($k^*$ = \res{gK}), dan DA-GAFS praktis sama dengan memakai semua fitur. \textbf{Yang berhasil:} bukti lintas sumber dari C1 dan importance gabungan menghasilkan subset \res{hKI} fitur dengan waktu ekstraksi \res{hRelI}$\times$ semua fitur. Subset ini mengalahkan subset STABLE-PI di arah sulit sebesar \res{gDRISTB} (RF) dan \res{gDLISTB} (LightGBM); RF-nya bahkan melampaui RF dengan semua fitur (\res{gDRIALB}). C5 memilih \res{gGAE} saja, karena ensemble tiga model justru turun \res{gDENS3B}. Hasil subset \res{hKI} fitur ini adalah analisis \emph{post-hoc} (D-42).
+
+\kata{Pelajaran utamanya: stabilitas harus diukur lintas dataset, bukan di dalam satu dataset. Tapi fitur yang arahnya berbalik jangan langsung dibuang, karena model pohon masih bisa memakainya. Berbalik arah tidak sama dengan tidak bisa ditransfer.}
+
+\textbf{Babak 6 --- Audit hari ini (26 Nov).} Semua hasil kami periksa ulang dari nol: \pytestresult, freeze valid, 55/55 file hasil utuh, dan seluruh angka di paper cocok dengan run aslinya. Yang tersisa adalah urusan tim dan administrasi; rinciannya ada di Bagian B.
+
+% =====================================================================
+\clearpage
+\section{Progres untuk presentasi}
+\begingroup\renewcommand{\OK}{\textcolor{ok}{\textbf{Siap}}}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.8cm}>{\centering\arraybackslash}p{1.6cm}Y}
+\toprule
+Komponen presentasi & Status & Keterangan \\
+\midrule
+Slide (\texttt{slides/slides.pdf}) & \OK & 22 slide: 20 inti + 2 cadangan. Angka diambil otomatis dari macro paper, sehingga selalu sama dengan paper. \\
+Isi per bagian & \OK & Motivasi, RQ, related work, data, pipeline, RQ1--RQ3, RQ5, error analysis, DA-GAFS (slide 13--17), diskusi dan future work. \\
+Bahan tanya jawab (\texttt{docs/defense\_qa.md}) & \OK & Inti satu kalimat, pitch 60 detik, daftar pertanyaan dan jawaban, kelemahan yang perlu diakui, dan klaim yang tidak boleh diucapkan. \\
+Demo & \OK & Notebook Part 8 (step 8.19--8.36) bisa dibuka bila diminta. \\
+Nama anggota di slide judul & \NO & Masih placeholder. \\
+Catatan pembicara dan pembagian peran & \NO & Belum ada; saran pembagian ada di bawah. \\
+Latihan dengan timer 15 menit & \NO & Belum tercatat. \\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+\textbf{Alur bicara 15 menit (saran).} Kolom terakhir adalah inti yang perlu disampaikan di tiap kelompok slide.
+
+{\small\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{1.4cm}>{\raggedright\arraybackslash}p{3.2cm}>{\centering\arraybackslash}p{1.1cm}Y}
+\toprule
+Slide & Topik & Waktu & Inti yang disampaikan \\
+\midrule
+1--2 & Judul, motivasi & 1:30 & Akurasi detektor URL di paper diukur di dalam satu dataset; di dunia nyata model dipindah ke data lain. \\
+3--4 & Pertanyaan riset, related work & 1:30 & Enam RQ. Paper Sánchez-Paniagua dan Rashid memotivasi, tetapi belum ada yang menguji seleksi fitur pada domain terpisah, dua arah, tanpa data target. \\
+5--6 & Data, pipeline & 2:00 & Dua dataset, \res{sharedGroups} domain bersama dibuang, split per domain, freeze sebelum TEST. \\
+7--9 & RQ1--RQ3 & 2:30 & Transfer asimetris; stabilitas membantu hanya di arah sulit; penghematan biaya kecil. \\
+10--12 & RQ5, error analysis & 2:00 & HTTPS adalah sinyal era; ada fitur yang berbalik arah; di mana model gagal. \\
+13--17 & DA-GAFS (C1--C5) & 3:30 & Lima komponen; gate arah merugikan; bukti lintas sumber menghasilkan subset \res{hKI} fitur yang jauh lebih baik di arah sulit. \\
+18--20 & Diskusi, future work, penutup & 2:00 & Kelemahan diakui (dua dataset lama, eksploratori, post-hoc); dataset ketiga sebagai langkah berikut. \\
+\midrule
+21--22 & Cadangan & -- & Hanya dibuka bila ditanya: kontrol protokol dan atribusi SHAP. \\
+\bottomrule
+\end{tabularx}}
+
+\textbf{Saran pembagian peran} (penilaian per anggota): Anggota~1 membawakan slide 1--9 (masalah, data, hasil utama). Anggota~2 membawakan slide 10--20 (penyebab, DA-GAFS, diskusi). Masing-masing menyiapkan jawaban tanya jawab untuk bagiannya sendiri dari \texttt{docs/defense\_qa.md}.
+
+\textbf{Tiga kalimat penutup yang aman.}
+\begin{enumerate}
+\item Detektor URL leksikal tidak bertransfer secara simetris; akurasi di satu dataset tidak bisa dipakai sebagai jaminan.
+\item Memilih fitur berdasarkan bukti lintas sumber menghasilkan model ringkas yang jauh lebih tahan daripada seleksi dari satu sumber.
+\item Fitur yang arahnya berbalik antar dataset sebaiknya tidak dibuang begitu saja; ini perlu diuji ulang pada dataset ketiga.
+\end{enumerate}
+\textbf{Yang jangan diucapkan:} ``DA-GAFS mengalahkan semua fitur'', ``bekerja tanpa data target'', ``lebih baik dari UDA'', atau ``tahan terhadap phishing modern''. Keempatnya tidak didukung data.
+
+% =====================================================================
+\bagian{Bagian B}{Audit progres per 26 November 2026}
+
+\section{Kesesuaian dengan ketentuan tugas}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.6cm}>{\centering\arraybackslash}p{1.6cm}Y}
+\toprule
+Ketentuan & Status & Bukti / catatan \\
+\midrule
+Final report IEEE, LaTeX + PDF, maks.\ 10 hlm.\ di luar referensi & \OK & \texttt{manuscript/corrected/main.pdf}: 10 halaman termasuk referensi (referensi mulai di hlm.~10). Tanpa overfull box, tanpa macro kosong. \\
+Motivation, Related Work, Method & \OK & Motivation di Introduction; bagian Related Work dan Method lengkap. \\
+Experiments dengan baseline dan error analysis & \PART & Isinya lengkap (baseline LogReg dan aturan HTTPS; error per irisan dan contoh FP/FN). Judul bagiannya masih ``Results''; sebaiknya diganti ``Experiments and Results''. \\
+Discussion dan Future Work & \OK & Keduanya bagian tersendiri, termasuk refleksi ``apakah tujuan tercapai'' dan ``apa yang akan dilakukan berbeda''. \\
+Notebook + kode & \OK & Notebook 66/66 sel kode jalan tanpa error (16 Nov); paket \texttt{phishresearch} dengan \pytestresult. \\
+Tautan dataset & \OK & EBBU-2017 dan HP di README dan paper, dengan commit yang dipin. \\
+Slide presentasi 15 menit & \OK & \texttt{slides/slides.pdf}: 22 slide (20 inti + 2 cadangan), tanpa overfull. \\
+Repo GitHub berisi LaTeX + PDF & \OK & Publik: \texttt{github.com/Athraynmhd/phishing-url-generalization}. \\
+Dua paper utama, usia $\le$ 5 tahun & \OK & Sánchez-Paniagua dkk.\ (2022) dan Rashid dkk.\ (2024). Paper 2022 masuk batas 5 tahun, tetapi tidak masuk batas 3 tahun. \\
+Arahan pembimbing (5 komponen) & \OK & C1--C5 diimplementasikan, diuji dan dilaporkan sebagai RQ6 (D-41, D-42). \\
+Tim 2 orang, dinilai per commit & \NO & Keenam commit dari satu akun; collaborator repo hanya pemilik. Nama anggota masih placeholder di paper (2) dan slide (2). \\
+Proposal dan progress report & \NO & Tidak ada di repo. \\
+\bottomrule
+\end{tabularx}
+
+\section{Integritas teknis (diperiksa ulang hari ini)}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{5.2cm}>{\centering\arraybackslash}p{1.4cm}Y}
+\toprule
+Pemeriksaan & Hasil & Rincian \\
+\midrule
+Test suite penuh (\texttt{python -m pytest -q}) & \PASS & \pytestresult. \\
+Freeze protokol v1 & \PASS & Hash \texttt{\res{freezeHash}}; 133 file dan 36 bundle model terverifikasi. \\
+File hasil yang dilindungi & \PASS & 55 dari 55 tidak berubah. \\
+Run eksploratori RQ5/RQ6 & \PASS & Run D-40, D-41 dan D-42 \texttt{passed}; manifest dan hash output cocok; \texttt{test\_labels\_read = false}. \\
+Angka di paper vs.\ run & \PASS & Semua tabel dan macro RQ5/RQ6 dibuat ulang dari run terverifikasi dan identik dengan yang di paper. \\
+Data mentah, model, prediksi per URL & \PASS & Tidak ada yang ter-commit (dikecualikan \texttt{.gitignore}). \\
+Perubahan lokal belum di-commit & \NOTE & Hanya notebook: kernel berganti ke ``Python 3'' dan line ending berubah (kemungkinan dibuka di VS Code). Isi dan output identik; aman dibuang atau di-commit. \\
+Atribusi commit & \NOTE & 3 commit lama masih memuat \texttt{Co-Authored-By: Claude}. GitHub mengkreditkan keenam commit ke akun \texttt{Athrayyanmuhmd} (pemilik email commit), bukan ke akun pemilik repo \texttt{Athraynmhd}. \\
+\bottomrule
+\end{tabularx}
+
+\section{Status hasil penelitian}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.9cm}Y>{\raggedright\arraybackslash}p{2.4cm}}
+\toprule
+Pertanyaan & Temuan utama & Status bukti \\
+\midrule
+RQ1 transfer & Asimetris: LightGBM F1 \res{F1ABLGBMALL} untuk EBBU$\rightarrow$HP, tetapi \res{F1BALGBMALL} untuk HP$\rightarrow$EBBU (RF \res{F1BARFALL}). & Konfirmatori (TEST, beku) \\
+RQ2 stabilitas & STABLE-PI $-$ MEAN-PI pada $k$ sama di HP$\rightarrow$EBBU: \res{DeltaBARF} [\res{DeltaLoBARF}, \res{DeltaHiBARF}] (RF), \res{DeltaBALGBM} [\res{DeltaLoBALGBM}, \res{DeltaHiBALGBM}] (LightGBM); arah lain netral. Masih di bawah ALL (\res{SecBARFSTABLEALL} / \res{SecBALGBMSTABLEALL}). & Konfirmatori \\
+RQ3 biaya & Latensi end-to-end subset = \res{relLatB1Min}--\res{relLatB1Max} dari ALL (1 URL, 1 thread). Penghematan kecil. & Konfirmatori \\
+RQ4 atribusi & Kesepakatan ranking SHAP sumber vs.\ target $\rho$ = \res{rhoMin}--\res{rhoMax}; deskriptif. & Eksploratori (koreksi) \\
+RQ5 penyebab & LogReg runtuh lintas dataset (F1 \res{xLRTgtA}, AUC \res{xLRTgtAUCA}); aturan ``bukan HTTPS'' saja F1 \res{xRuleTgtA} di HP; \res{xNFlip} dari \res{xNEda} fitur berbalik arah. & Eksploratori (VAL) \\
+RQ6 DA-GAFS & Gate arah (C2) membuang fitur lintas sumber terpenting: AP lintas sumber turun ke \res{gAPnoTop} (vs.\ \res{gAPbestI}), sehingga $k^*$ = \res{gK} dan DA-GAFS $\approx$ ALL (\res{gDLDAALB} \res{gDLDAALBCI}). Subset lintas sumber \res{hKI} fitur (ekstraksi \res{hRelI}$\times$ ALL) mengalahkan subset source-only di HP$\rightarrow$EBBU: \res{gDRISTB} (RF), \res{gDLISTB} (LightGBM). C5 memilih \res{gGAE} tunggal; ensemble 3 model \res{gDENS3B}. & Eksploratori (VAL); subset 12 fitur post-hoc \\
+\bottomrule
+\end{tabularx}
+
+\section{Kelemahan ilmiah yang perlu diakui}
+\begin{enumerate}
+\item \textbf{Komponen paling baru (C2) tidak membantu.} DA-GAFS versi resmi praktis sama dengan memakai semua fitur.
+\item \textbf{Temuan terbaik bersifat post-hoc} dan berasal dari ranking XS-I, bukan dari DA-GAFS lengkap (D-42).
+\item \textbf{Belum ada evaluasi konfirmatori untuk RQ6}: semua di VAL, satu split, tanpa dataset ketiga.
+\item \textbf{DA-GAFS memakai label FIT dataset target untuk seleksi} (multi-source, bukan zero-shot); sebagian keunggulannya berasal dari informasi tambahan ini.
+\item \textbf{LightGBM kompak masih di bawah ALL} (\res{gDLIALB} di HP$\rightarrow$EBBU), meski AP-nya hampir sama. Masalahnya kemungkinan besar di threshold, bukan di kemampuan meranking.
+\end{enumerate}
+
+\section{Rencana tindakan, urut prioritas}
+\begin{tabularx}{\linewidth}{>{\centering\arraybackslash}p{0.5cm}Y>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.4cm}}
+\toprule
+\# & Tindakan & Siapa & Usaha \\
+\midrule
+1 & Tambahkan anggota kedua sebagai collaborator; anggota kedua membuat commit dari akunnya sendiri. Penilaian per commit, jadi ini risiko nilai terbesar. & Tim & 15 menit + kerja anggota \\
+2 & Isi nama lengkap dan email kedua anggota di \texttt{main.tex} dan \texttt{slides.tex}, lalu kompilasi ulang. & Tim (data pribadi) & 10 menit \\
+3 & Masukkan proposal dan progress report ke repo (misalnya \texttt{reports/}); buat versi IEEE bila belum ada. & Tim / dibantu & 0,5--1 hari \\
+4 & Ganti judul bagian ``Results'' menjadi ``Experiments and Results''. & Dibantu & 5 menit \\
+5 & Putuskan pembersihan 3 baris \texttt{Co-Authored-By} lama (perlu force push) dan pastikan commit memakai akun yang benar. & Pemilik repo & 15 menit \\
+6 & Opsional: Paket A (5 split berulang tanpa TEST, C2 penalti lunak/kondisional dikunci di D-43, analisis AP dan kalibrasi threshold). & Dibantu & 1--2 hari \\
+7 & Opsional: dataset ketiga sebagai holdout sejati (protocol v2) untuk RQ6 konfirmatori. & Tim + dibantu & 3--5 hari \\
+\bottomrule
+\end{tabularx}
+
+\vspace{10pt}
+{\footnotesize\color{ink2}\textbf{Cara audit.} Pemeriksaan read-only pada commit \texttt{3e43623}: verifikasi freeze dan hash 55 file yang dilindungi; verifikasi manifest dan hash output ketiga run eksploratori; pembuatan ulang semua tabel dan macro RQ5/RQ6 ke folder sementara lalu dibandingkan dengan isi naskah; pemeriksaan log LaTeX naskah dan slide; inventaris file Git, penulis commit dan status GitHub (visibilitas, collaborator, contributor); test suite penuh dijalankan ulang. Angka penelitian dalam dokumen ini dibaca dari \texttt{macros.tex}, \texttt{ext\_macros.tex} dan \texttt{dagafs\_macros.tex}, bukan diketik ulang. Status notebook mengacu pada eksekusi terakhir yang tercatat (16 November 2026).}
+
+\end{document}
