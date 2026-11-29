@@ -1,5 +1,7 @@
 # DA-GAFS: Direction- and Generalization-Aware Feature Selection for Cross-Source Phishing URL Detection
 
+**Lingkup tugas final:** dua paper utama (Sánchez-Paniagua 2022 dan Rashid 2024) serta dua dataset (EBBU-2017 dan HISPAR–Phishstats/HP). Tidak diperlukan perluasan menjadi sepuluh paper atau penambahan dataset ketiga (D-44).
+
 **Project category:** General Machine Learning (application project) · package `phishresearch`
 
 | Deliverable | Location |
@@ -51,7 +53,7 @@ Status kesiapan publikasi: [docs/publication_readiness.md](docs/publication_read
 Koreksi ilmiah D-36–D-38: seluruh 24 keluaran SHAP koreksi lulus additivity; jalur
 analisis koreksi tidak membaca label TEST; encoding HP cocok dengan Table 1 pada seluruh
 split asli; PDF lengkap R2 telah diperiksa. Naskah terkini untuk ditinjau:
-[manuscript/corrected/main.pdf](manuscript/corrected/main.pdf) (10 halaman termasuk referensi).
+[manuscript/corrected/main.pdf](manuscript/corrected/main.pdf) (10 halaman isi + 1 halaman khusus referensi; sesuai batas tugas).
 Koreksi SHAP dinyatakan **exploratory/post-hoc**; hasil/naskah v1 tetap dipertahankan.
 
 ```powershell
@@ -104,6 +106,11 @@ cd manuscript; latexmk -pdf main.tex
 Setiap command keluar dengan kode ≠0 bila gate gagal dan menyebut artefak diagnostiknya.
 
 ## Notebook
+
+Notebook aktif disusun menjadi pemeriksaan data/protokol (Part 0–7), hasil utama
+(Part 8), SHAP koreksi (Part 9), diagnostik FIT/VAL (Part 10), DA-GAFS (Part 11),
+dan enam ringkasan RQ (Part 12). `notebooks/build_notebook.py` adalah generator
+historis dan menolak menimpa notebook pengumpulan yang diedit langsung.
 
 Pilih kernel **Python 3.10 (phishresearch)** lalu jalankan semua sel di
 `notebooks/phishing_research_pipeline.ipynb`, atau gunakan:

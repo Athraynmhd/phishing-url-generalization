@@ -127,6 +127,9 @@ Under a strict source-only constraint, does \emph{stability} of importance help 
 \small
 EBBU$\rightarrow$HP: LightGBM F1 \res{F1AALGBMALL} internal $\rightarrow$ \key{\res{F1ABLGBMALL}} on HP (no drop).\quad
 HP$\rightarrow$EBBU: \res{F1BBLGBMALL} $\rightarrow$ \textcolor{warn}{\textbf{\res{F1BALGBMALL}}} (drop \res{DropBLGBMALL} pp).
+\vspace{1mm}
+\small Domain-balanced LightGBM ALL F1: \res{F1dbAALGBMALL}$\rightarrow$\res{F1dbABLGBMALL}, despite the URL-weighted gain.\\
+RF ALL at the source low-FPR threshold recalls only \res{RecABRFALL} of target phishing; F1-max uses another threshold.
 \end{frame}
 
 \begin{frame}{RQ2: stability helps in the hard direction only}
@@ -281,7 +284,7 @@ Selection uses labelled \textbf{FIT of both collections}; models are fitted on s
 Partly. STABLE-PI beat MEAN-PI in the hard direction, neutral in the other; a source-only compact model did \emph{not} keep ALL-feature transfer. With cross-source evidence a \res{hKI}-feature subset did, for RF. Gate effects differ by classifier. Error slices and HTTPS/host associations describe the benchmark; collection process, period and prevalence are not separated.
 \end{block}
 \begin{block}{What we would do differently}
-Pre-register LogReg and the HTTPS rule as baselines; analyse class-conditional differences of both sources \emph{before} designing selectors; plan a third source; report AP-based contrasts next to F1 to separate ranking from threshold transfer.
+Pre-register LogReg and the HTTPS rule as baselines; analyse class-conditional differences of both sources \emph{before} designing selectors; plan repeated FIT/VAL domain-group splits within EBBU/HP; report AP-based contrasts next to F1 to separate ranking from threshold transfer.
 \end{block}
 \small\textbf{Limits:} two older public datasets; one split, 3 seeds; CIs conditional on fitted models; RQ5 exploratory and post-freeze.
 \end{frame}
@@ -290,14 +293,14 @@ Pre-register LogReg and the HTTPS rule as baselines; analyse class-conditional d
 \section{Future Work}
 \begin{frame}{Future work}
 \begin{enumerate}
-\item \key{Third source}: select on two collections, evaluate on an untouched third one (new protocol + holdout).
+\item \key{Split sensitivity}: repeated domain-group FIT/VAL splits within EBBU/HP; keep frozen TEST out of model choice.
 \item \key{Conditional direction}: replace the marginal gate by sign agreement of attributions within slices, or a soft penalty.
-\item \key{Contemporary, temporal data}: does HTTPS still separate the classes in recent feeds?
+\item \key{Evaluation weights}: compare URL-weighted and domain-balanced results; assess operating thresholds separately.
 \item \key{Threshold transfer}: label-free recalibration from target score distributions, compared with UDA under the same domain-disjoint splits.
 \end{enumerate}
 \vspace{1em}
 \begin{block}{Take-home}
-Lexical detectors transfer \emph{asymmetrically}. Pooled-importance XS-I is a promising post-hoc compact subset here. Direction reversals alone do not establish which features should be excluded; validation on an untouched third collection is needed.
+Lexical detectors transfer \emph{asymmetrically}. Pooled-importance XS-I is a promising post-hoc compact subset here. Direction reversals alone do not establish which features should be excluded; claims remain restricted to EBBU/HP.
 \end{block}
 \end{frame}
 

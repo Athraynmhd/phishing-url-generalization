@@ -10,6 +10,12 @@ asal EBBU; bibliography aktif mengikuti pembatasan umur pada `PRD (1).md` v1.1. 
 tidak tercantum dalam lampiran yang diterima. Rincian kepatuhan usia paper dan posisi kontribusi ada di
 `docs/project_positioning.md`. Catatan ini memperjelas deliverable, tanpa mengubah eksperimen beku v1.
 
+Klarifikasi terbaru 29 November 2026 (D-44): tugas memakai **dua paper utama dan
+dua dataset saja (EBBU-2017 dan HP)**. Tidak ada kewajiban sepuluh paper atau
+penambahan dataset ketiga. Referensi pendukung tidak dihitung sebagai paper utama
+tambahan. Batas generalisasi di luar kedua koleksi tetap dinyatakan sebagai
+keterbatasan bukti, bukan kekurangan jumlah dataset untuk pengumpulan.
+
 ## 1 Keputusan dan tujuan
 
 Bangun paket riset Python berbasis CLI untuk membandingkan Random Forest dan LightGBM pada EBBU-2017 dan HISPAR–Phishstats. Terapkan tiga kondisi fitur: seluruh fitur, seleksi konvensional, dan seleksi berbasis kestabilan sumber. Uji secara internal dan lintas dataset dua arah. Ukur kualitas deteksi, penurunan transfer, biaya komputasi, serta atribusi model. Implementasi ditujukan untuk pengembangan dengan agent AI di VS Code, dengan keputusan ilmiah, kontrak data, pengujian, serta jejak hasil yang eksplisit.

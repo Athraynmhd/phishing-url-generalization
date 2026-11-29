@@ -1,5 +1,13 @@
 # Posisi proyek dan kesesuaian tugas
 
+**Acuan terbaru 29 November 2026 (D-44): dua paper utama dan dua dataset saja.**
+Paper utama R15/R2 dan dataset EBBU-2017/HP sudah memenuhi ketentuan jumlah.
+Sepuluh paper dan dataset ketiga tidak menjadi syarat pengumpulan. Referensi
+pendukung tetap dipakai sesuai relevansi. Batas klaim di luar kedua koleksi
+tetap berlaku; tidak ada penambahan eksperimen hanya untuk mengejar jumlah.
+Catatan jumlah halaman/status pada bagian historis di bawah mengikuti siklus
+lama; berkas final aktif ditunjuk oleh README.
+
 Pasangan utama aktif sudah diselaraskan ke `PRD (1).md`: **R15 (2022) + R2 (2024)**.
 R5 menjadi pembanding terdekat, bukan paper utama. Lihat `docs/literature/r15_assessment.md`
 dan `docs/publication_readiness.md` untuk batas bukti serta kesiapan submission.
@@ -83,9 +91,9 @@ empiris dalam setting source-only ini; novelty terhadap seluruh literatur belum 
 | Jenis/kategori proyek | Application project / empirical benchmark; General Machine Learning |
 | Baseline dan eksperimen | RF/LightGBM dengan ALL dan dua selektor, dua arah; bukan perbandingan implementasi R15 vs R2 |
 | Laporan IEEE LaTeX dan PDF | Naskah koreksi: `manuscript/corrected/main.tex` dan `main.pdf`; naskah v1 tetap disimpan |
-| Maksimal 10 halaman isi; referensi boleh ekstra | PDF koreksi 8 halaman termasuk referensi; angka melalui generated/macros.tex dalam bundle koreksi |
-| Nama anggota, kontribusi GitHub, tautan repositori | Identitas/tautan belum tersedia; tidak dibuat fiktif |
-| Slides dan presentasi 15 menit + tanya jawab 5 menit | Urutan presentasi disarankan di bawah; berkas slides dan pelaksanaan presentasi belum diverifikasi |
+| Maksimal 10 halaman isi; referensi boleh ekstra | PDF aktif dibangun di `manuscript/corrected/`; jumlah halaman final diperiksa pada audit terbaru; angka melalui berkas macro hasil generator |
+| Nama anggota, kontribusi GitHub, tautan repositori | Mosa Ebrahemi sudah tercantum; identitas anggota pertama masih placeholder. Tautan repo tersedia pada README; kontribusi kedua anggota harus dapat diperiksa |
+| Slides dan presentasi 15 menit + tanya jawab 5 menit | `slides/slides.pdf` tersedia (22 slide); materi diperiksa, durasi latihan/pelaksanaan belum diverifikasi |
 
 Urutan presentasi yang disarankan: motivasi → dua paper utama → gap → metode/protokol →
 hasil positif dan negatif → batas validasi → kontribusi dan future work. Hindari menjadikan

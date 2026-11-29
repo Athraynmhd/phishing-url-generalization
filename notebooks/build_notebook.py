@@ -1,4 +1,8 @@
-"""Builds notebooks/phishing_research_pipeline.ipynb - atomic steps, each: explanation -> code -> output."""
+"""Historical notebook generator; current submission notebook is maintained directly.
+
+Use a different output path to inspect this legacy presentation. Never replace
+the edited submission notebook with the historical narrative below.
+"""
 import sys
 from pathlib import Path
 
@@ -676,6 +680,9 @@ nb["cells"] = C
 nb["metadata"] = {"kernelspec": {"name": "phishresearch", "display_name": "Python 3.10 (phishresearch)", "language": "python"},
                   "language_info": {"name": "python"}}
 out = Path(sys.argv[1])
+if out.resolve() == Path(__file__).resolve().with_name("phishing_research_pipeline.ipynb"):
+    raise SystemExit("Historical generator cannot overwrite the current submission notebook. "
+                     "Choose another output path for a legacy copy; edit the active notebook directly.")
 out.parent.mkdir(parents=True, exist_ok=True)
 nbf.write(nb, out)
 print("written", out, "cells:", len(C))

@@ -1,5 +1,45 @@
 # TASKS / evidence log
 
+## Notebook editorial flow — 29 November 2026 (D-45)
+
+**Selesai.** Pembukaan/transisi diringkas; Part 8 lama dipisah menjadi hasil
+utama (8), SHAP koreksi (9), diagnostik RQ5 (10), DA-GAFS (11), dan ringkasan
+per RQ (12). Setiap step memiliki penjelasan singkat dan cell kode berikutnya;
+18 callout berulang diganti narasi langsung. Status R2/HP, VAL-versus-TEST,
+query gate, post-hoc subset, timing ekstraksi dan ringkasan gate diperbaiki.
+Riwayat audit tetap tersedia dalam details tertutup dan dokumen pendamping.
+Markdown turun dari 3.528 menjadi 3.154 kata; kode naik 66→71 cell karena enam
+ringkasan RQ kini dipisah, bukan penambahan eksperimen. Seluruh **71/71 cell
+lulus**, nol error; hash bukti eksekusi cocok. **85 berkas keluaran terlindungi
+dan 133 entri freeze tetap valid**. Preview HTML lokal diperiksa visual dan
+catatan audit terverifikasi tersembunyi saat tertutup. Generator notebook
+historis diberi guard agar tidak menimpa versi pengumpulan.
+Full `python -m pytest -q`: **87 passed in 375.66s (0:06:15)**, exit code 0.
+Bukti `artifacts/notebook_editorial_20261129/latest.json` dan direktori run
+yang ditunjuk; rincian `docs/audit/notebook_editorial_revision_2026-11-29.md`.
+
+## Revisi final sesuai lingkup dua paper/dua dataset — 29 November 2026 (D-44)
+
+**Selesai untuk revisi yang diminta.** Pengguna menegaskan dua paper utama
+R15/R2 dan dua dataset EBBU-2017/HP; tidak perlu sepuluh paper atau dataset
+ketiga. Tidak ada penambahan model/fit/eksperimen atau perubahan angka.
+ALL/MEAN-PI kini diberi peran baseline yang eksplisit. Discussion dan slide
+menjelaskan F1 URL-weighted versus domain-balanced serta recall pada operating
+point rendah-FPR menggunakan macro yang sudah ada. Tabel error analysis tetap
+dipertahankan; future work dibatasi pada analisis dua koleksi yang ada.
+Laporan **10 halaman isi + 1 halaman khusus referensi**, slide 22; kompilasi
+dan inspeksi visual selesai, nol Overfull/undefined. Notebook dieksekusi ulang:
+**66/66 sel lulus**, nol error dan hash bukti eksekusi cocok.
+Seluruh **133 entri freeze**, **55 keluaran terlindungi**, serta **30 berkas
+hasil generator naskah aktif** tetap valid/identik. Full `python -m pytest -q`:
+**87 passed in 340.17s (0:05:40)**, exit code 0.
+Rincian: `docs/audit/two_dataset_final_revision_2026-11-29.md` dan bukti
+`artifacts/two_dataset_final_20261129/`. Paket/pekerjaan administratif:
+`docs/submission_checklist.md`. Identitas anggota pertama, kontribusi autentik
+anggota kedua, akses repo/LMS dan durasi presentasi belum dinyatakan selesai;
+gate publikasi historis tetap terpisah. Tidak membaca label individual TEST
+atau membuka URL dataset pada revisi ini.
+
 | Milestone | Status | Evidence |
 |---|---|---|
 | M0 Literature & data feasibility | **Current primary full texts reviewed; HP encoding crossvalidated** | `docs/literature/gap_matrix.csv` (R1–R5, R15); pinned raw counts/hashes preserved. R15 (2022) / R2 (2024) full texts reviewed. All six HP Table 1 class counts match the original CSV splits under 0 benign / 1 phishing only; no author-written codebook or row-level label verification claimed. D-37 and `docs/literature/r2_fulltext_review.md`. Dataset redistribution licence remains unclear. |

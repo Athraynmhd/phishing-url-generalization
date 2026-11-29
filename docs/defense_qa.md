@@ -1,3 +1,10 @@
+# Acuan pengumpulan terbaru — 29 November 2026
+
+Ketentuan final: **dua paper utama dan dua dataset (EBBU-2017/HP)**. Tidak perlu
+sepuluh paper atau dataset ketiga. Referensi tambahan adalah pendukung, bukan
+paper utama tambahan. Tidak menguji koleksi di luar EBBU/HP merupakan batas
+klaim, bukan kegagalan memenuhi jumlah dataset.
+
 # Persiapan diskusi dengan pembimbing
 
 Judul: **DA-GAFS: Direction- and Generalization-Aware Feature Selection for Cross-Source Phishing URL Detection**
@@ -133,7 +140,7 @@ aturan multi-objective (C4) berupa kurva AP lintas sumber vs biaya parsing+ekstr
 A: Label FIT koleksi target dipakai **hanya untuk memilih fitur dan kombinasi model**, tidak untuk melatih model atau
 memilih threshold. Evaluasi memakai target **VAL**, yang domain-nya terpisah dari FIT dan tidak pernah dilihat. Jadi ini
 setting multi-source, bukan zero-shot, dan kami menyatakannya eksplisit di paper. Uji yang benar-benar zero-shot butuh
-sumber ketiga (Future Work i).
+evaluasi yang tidak diwakili dua koleksi ini; proyek saat ini tidak mengklaim generalisasi tersebut dan tidak membutuhkan dataset tambahan untuk tugas.
 
 **Q: Kenapa tidak dievaluasi di TEST?**
 A: TEST sudah dibuka sekali untuk protokol v1 yang dibekukan. Memakai TEST lagi untuk metode yang dirancang setelah
@@ -210,11 +217,11 @@ didukung. Yang didapat adalah mekanisme kegagalan yang jelas.
 **Q: Apa yang akan dilakukan berbeda?**
 - Baseline LogReg dan aturan HTTPS dipra-registrasi.
 - EDA kelas-kondisional kedua sumber dilakukan *sebelum* merancang selektor.
-- Sumber ketiga direncanakan sejak awal.
+- Rencanakan repeated domain-group FIT/VAL splits di EBBU/HP; TEST beku tidak dipakai memilih metode.
 - Kontras berbasis AP dilaporkan berdampingan dengan F1.
 
 **Q: Future work?**
-1. Seleksi berbasis stabilitas **lintas sumber**, diuji di sumber ketiga.
+1. Uji sensitivitas split dan perbandingan selektor pada budget sama dalam FIT/VAL EBBU/HP.
 2. Data terbaru dengan split temporal.
 3. Rekalibrasi threshold tanpa label dibandingkan dengan UDA.
 
@@ -242,7 +249,7 @@ Semuanya memerlukan protokol v2 dan holdout baru.
 - [ ] Isi nama lengkap dan email kedua anggota di `manuscript/corrected/main.tex` dan `slides/slides.tex`, lalu kompilasi ulang.
 - [ ] Anggota kedua melakukan commit sendiri ke repo (penilaian berdasarkan kontribusi commit).
 - [ ] Latihan 15 menit dengan `slides/slides.pdf` (22 slide termasuk 2 backup; bagian DA-GAFS slide 13–17).
-- [ ] Buka notebook pada Part 8 · RQ5/RQ6 (step 8.19–8.36) sebagai demo bila diminta.
+- [ ] Buka notebook Part 10 (diagnostik RQ5), Part 11 (DA-GAFS/RQ6), atau Part 12 (ringkasan) sebagai demo bila diminta.
 
 
 ## Klarifikasi hasil untuk defense — 29 November 2026
@@ -252,3 +259,9 @@ Semuanya memerlukan protokol v2 dan holdout baru.
 - Gate mengubah ranking, bukan menghapus permanen. F23 masuk kembali pada subset DA-GAFS 35 fitur. Kontras gate HP→EBBU: RF −0.007 [−0.011, −0.004], LightGBM +0.006 [+0.002, +0.010]. Jangan menyebut gate selalu merugikan. Angka kutipan ini mengikuti macro hasil, bukan sumber angka naskah.
 - XS-I 12 fitur adalah post-hoc. Terhadap STABLE-PI, budget dan akses label berubah; terhadap ALL, hasil HP→EBBU lebih baik untuk RF dan lebih buruk untuk LightGBM. Rasio biaya 0.53 hanya parsing+ekstraksi.
 - Perbedaan HTTPS, periode dan proses pengumpulan bukan bukti mekanisme kausal. Kinerja LogReg sendiri tidak mengisolasi kontribusinya pada selisih ensemble.
+
+
+## Dua contoh interpretasi untuk presentasi
+
+- URL-weighted F1 LightGBM ALL EBBU→HP naik 0,902→0,922, sedangkan domain-balanced F1 turun 0,872→0,796 (semua dari macro hasil tersimpan). Pembobotan domain memberi bobot total sama pada tiap domain; ini bukan rata-rata F1 per domain. Jadi kesimpulan transfer bergantung pada unit pembobotan.
+- RF ALL EBBU→HP memiliki recall 0,017 pada threshold yang dibatasi FPR source VAL ≤1%. F1 0,917 memakai threshold F1-max yang berbeda. Jangan memakai skor F1-max untuk menjanjikan recall pada operating point lain.
