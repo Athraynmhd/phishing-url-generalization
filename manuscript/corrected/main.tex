@@ -1,6 +1,7 @@
 \documentclass[journal]{IEEEtran}
 \usepackage{cite}
-\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsmath}
+\usepackage{newtxmath}   % Times math, matching the IEEEtran Times body text
 \usepackage{graphicx}
 \usepackage{textcomp}
 \usepackage{xcolor}
@@ -9,6 +10,9 @@
 \usepackage{multirow}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
+% One typeface throughout: identifiers (\texttt) and URLs use the body font, not Courier.
+\renewcommand{\ttdefault}{\rmdefault}
+\urlstyle{same}
 \input{generated/macros.tex}
 \input{generated/ext_macros.tex}
 \input{generated/dagafs_macros.tex}
@@ -20,7 +24,7 @@
 \title{DA-GAFS: Direction- and Generalization-Aware Feature Selection for Cross-Source Phishing URL Detection}
 
 % Replace placeholders with the actual team; do not invent identities.
-\author{\textbf{[TEAM MEMBER 1 FULL NAME]} and \textbf{[TEAM MEMBER 2 FULL NAME]}\thanks{[Study programme, university, city, country. Emails.]}}
+\author{\textbf{[TEAM MEMBER 1 FULL NAME]} and \textbf{Mosa Ebrahemi}\thanks{[Study programme, university, city, country.] E-mail: [member 1 e-mail]; mussa.ebrahemi2017@gmail.com.}}
 
 \maketitle
 \begin{center}\small\textbf{Project category:} General Machine Learning (application project)\end{center}

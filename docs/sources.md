@@ -23,7 +23,7 @@ Audit lengkap dan batas klaim: `docs/literature/r15_assessment.md`.
 | ID | Referensi | DOI / URL | Full text | Lisensi artikel |
 |---|---|---|---|---|
 | R1 | O. K. Sahingoz, E. Buber, O. Demir, B. Diri, "Machine learning based phishing detection from URLs," *Expert Systems with Applications*, vol. 117, pp. 345–357, 2019. | 10.1016/j.eswa.2018.09.029 | Tidak diperoleh (paywall; handle OA `hdl.handle.net/11424/94241` HTTP 500) | Elsevier |
-| R2 | F. Rashid, B. Doyle, S. C. Han, S. Seneviratne, "Phishing URL detection generalisation using Unsupervised Domain Adaptation," *Computer Networks*, vol. 245, 110398, 2024. | 10.1016/j.comnet.2024.110398 | Tidak diperoleh otomatis (unduh manual dari ScienceDirect) | CC BY 4.0 |
+| R2 | F. Rashid, B. Doyle, S. C. Han, S. Seneviratne, "Phishing URL detection generalisation using Unsupervised Domain Adaptation," *Computer Networks*, vol. 245, 110398, 2024. | 10.1016/j.comnet.2024.110398 | PDF penerbit diberikan pengguna; 14 halaman diperiksa, D-37; kegagalan unduh otomatis sebelumnya hanya riwayat | CC BY 4.0 |
 | R3 | G. Ke *et al.*, "LightGBM: A highly efficient gradient boosting decision tree," *NeurIPS*, 2017. | proceedings.neurips.cc (paper 6449f44a…) | `docs/literature/papers/R3_Ke2017_LightGBM_NeurIPS.pdf` | NeurIPS |
 | R4 | R. Z. J. Kanon, K. Sohan, M. S. Islam, M. G. Murtuza, "Cross-Dataset Feature Stability Selection for Generalizable Phishing URL Detection: A Comparative Study of Classical Ensembles and Deep Learning," *Eur. J. Comput. Sci. Inf. Technol.*, vol. 14, no. 5, pp. 70–106, 2026. | 10.37745/ejcsit.2013/vol14n570106 | `docs/literature/papers/R4_Kanon2026_StabilitySelection_EJCSIT.pdf` | penerbit OA |
 | R5 | M. Misiek, T. Hyla, "XGBoost-Based URL Phishing Detection Method With Cross-Dataset Validation," *IEEE Access*, vol. 14, pp. 43200–, 2026. | 10.1109/ACCESS.2026.3672690 | `docs/literature/papers/R5_Misiek2026_XGBoost_Access.pdf` | CC BY 4.0 |
@@ -41,6 +41,22 @@ Audit lengkap dan batas klaim: `docs/literature/r15_assessment.md`.
 R6–R13 adalah referensi metodologi/fondasi yang dirujuk PRD (R6–R10) atau manuskrip; metadata DOI wajib dicek ulang sebelum submission.
 
 ## Dataset
+
+Asal koleksi dibedakan dari lokasi file di bawah. Menurut PDF R2 §4.2,
+EBBU-2017 berasal dari studi Sahingoz/Buber: URL phishing dari PhishTank dan
+benign dari hasil berperingkat tinggi query kata kunci melalui API pencarian
+Yandex. Ini asumsi pelabelan kolektor, bukan verifikasi ulang per URL oleh
+proyek. Tanggal koleksi persis tidak ditetapkan oleh berkas yang dipin.
+R15 (2022) adalah paper utama pendukung classifier/representativitas, bukan
+pembuat EBBU atau sumber PILU untuk eksperimen proyek ini.
+
+Rashid dan rekan mengompilasi HP (R2 §4.3): benign HISPAR, 25 URL per domain
+pada 1.850 domain; phishing dari feed Phishstats 19 Juni–26 Agustus 2022,
+skor >5, deduplikasi dan sampling untuk keseimbangan kelas. Tanggal koleksi
+benign tidak dipastikan di audit ini. Proyek menggabungkan split file HP
+untuk membangun cohort/split domain-disjoint baru; ini tidak mereplikasi
+split acak penulis. URL tersebut tidak diakses secara live. Bukti penjelasan
+ini adalah PDF R2 lokal yang telah diperiksa, bukan pembukaan endpoint dataset.
 
 | Sumber | Repo @ commit | File | Lisensi data |
 |---|---|---|---|

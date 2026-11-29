@@ -51,7 +51,7 @@ Status kesiapan publikasi: [docs/publication_readiness.md](docs/publication_read
 Koreksi ilmiah D-36–D-38: seluruh 24 keluaran SHAP koreksi lulus additivity; jalur
 analisis koreksi tidak membaca label TEST; encoding HP cocok dengan Table 1 pada seluruh
 split asli; PDF lengkap R2 telah diperiksa. Naskah terkini untuk ditinjau:
-[manuscript/corrected/main.pdf](manuscript/corrected/main.pdf) (8 halaman).
+[manuscript/corrected/main.pdf](manuscript/corrected/main.pdf) (10 halaman termasuk referensi).
 Koreksi SHAP dinyatakan **exploratory/post-hoc**; hasil/naskah v1 tetap dipertahankan.
 
 ```powershell

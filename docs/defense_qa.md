@@ -26,27 +26,13 @@ file tersebut, bukan diketik ulang di naskah.
 5. **DA-GAFS** (RQ6, arahan pembimbing: 5 komponen C1–C5; hanya FIT/VAL, memakai label FIT kedua koleksi untuk seleksi):
    - C2 menemukan 2 pembalikan yang robust (`host_label_count` r −0,31/+0,65; `subdomain_label_count` r −0,44/+0,66;
      tanda bertahan di 100% replikasi bootstrap).
-   - Tetapi gate arah **merugikan**: `subdomain_label_count` adalah fitur terpenting lintas sumber. Tanpa fitur itu AP lintas
-     sumber di FIT maksimal 0,914 vs 0,942, sehingga aturan biaya (C4) memilih k*=35 dan DA-GAFS ≈ ALL
-     (LightGBM HP→EBBU +0,006 [+0,002, +0,010]).
-   - Yang **berhasil** adalah bukti lintas sumber (C1/importance gabungan): subset 12 fitur (waktu ekstraksi 0,53× ALL)
-     mengalahkan subset source-only STABLE-PI di HP→EBBU sebesar +0,048 (RF) dan +0,066 (LightGBM), dan RF-nya bahkan
-     melampaui RF ALL (+0,013). Ini evaluasi **post-hoc** (D-42).
-   - C5 memilih LightGBM tunggal; ensemble 3 model akan turun −0,031 di HP→EBBU.
+   - Gate menurunkan ranking konflik, tetapi F23 masuk kembali di subset DA-GAFS 35 fitur. Kontras matched-k HP→EBBU negatif untuk RF dan positif untuk LightGBM; hasilnya campuran.
+   - XS-I berbasis pooled importance memilih 12 fitur pada aturan C4. Hasil post-hoc lebih baik daripada STABLE-PI arah HP→EBBU, tetapi budget dan akses label juga berubah. Ini bukan bukti manfaat C1, dan terhadap ALL hasilnya positif untuk RF serta negatif untuk LightGBM.
+   - C5 memilih LightGBM tunggal pada FIT. Delta F1 ensemble penuh minus LightGBM pada target VAL HP→EBBU adalah −0,031; kontribusi kausal setiap anggota tidak diisolasi.
 
 ## 2. Pitch 60 detik
 
-Detektor URL murah dan cepat, tetapi akurasi yang dilaporkan hampir selalu diukur di dalam satu dataset. Kami
-mengukur apa yang terjadi saat model dipindahkan ke dataset lain dengan domain yang benar-benar terpisah, dua arah,
-tanpa menyentuh data target untuk training, seleksi fitur, maupun threshold. Kami membandingkan dua cara memilih
-fitur dari bukti permutation importance yang sama: berdasarkan rata-rata, atau berdasarkan stabilitas antar fold
-domain. Hasilnya, stabilitas membantu di satu arah, tetapi kompresi tetap merugikan dibanding memakai semua fitur.
-Analisis error menunjukkan penyebabnya: sebagian sinyal bergantung pada era dataset (HTTPS) atau bahkan berbalik
-makna antar dataset (subdomain). Karena itu kami membangun DA-GAFS dengan lima komponen: stabilitas lintas sumber,
-konsistensi arah, ranking terpadu, budget multi-objective akurasi–biaya, dan ensemble yang sadar generalisasi. Temuannya
-jujur dua sisi: bukti lintas sumber menghasilkan subset 12 fitur yang jauh lebih baik dari subset source-only dengan
-biaya ekstraksi separuh, tetapi membuang fitur yang arahnya berbalik justru merugikan, karena fitur itu tetap dipakai
-model pohon. Pembalikan marginal tidak sama dengan tidak bisa ditransfer.
+Kami menguji RF dan LightGBM pada dua dataset historis dengan domain terpisah. Tahap beku memakai source FIT untuk fitting dan seleksi, source VAL untuk threshold, lalu TEST untuk transfer dua arah. Stabilitas importance membantu dibanding mean ranking pada budget sama di satu arah, tetapi subset tetap tertinggal dari ALL. Tahap eksploratif DA-GAFS memakai label FIT kedua koleksi untuk memilih fitur dan kombinasi, lalu menguji target VAL. Gate hanya menurunkan ranking, dan efeknya berbeda menurut classifier. Ablation pooled-importance XS-I menghasilkan subset 12 fitur dengan hasil post-hoc yang menjanjikan, tetapi manfaat C1 belum terisolasi. Rasio biaya mencakup parsing dan ekstraksi, bukan seluruh latensi deteksi. Kami melaporkan hasil campuran ini tanpa mengklaim mekanisme kausal atau generalisasi ke koleksi ketiga yang belum diuji.
 
 ---
 
@@ -134,14 +120,14 @@ Kami menyatakannya terbuka sebagai **exploratory, post-freeze**:
 - Analisis ini tidak memakai TEST.
 - Analisis ini tidak mengubah angka utama.
 
-Sebagai pemeriksaan kewajaran, F1 di target VAL mereproduksi F1 di target TEST (0,928 vs 0,922; 0,783 vs 0,790).
+Sebagai pemeriksaan kewajaran, F1 di target VAL mendekati F1 di target TEST pada contoh berikut; kemiripan ini bukan bukti replikasi independen (0,928 vs 0,922; 0,783 vs 0,790).
 
 ### C2. DA-GAFS (arahan pembimbing, RQ6)
 
 **Q: Apa kepanjangan DA-GAFS? Apakah ini genetic algorithm?**
 A: Direction-Aware, Generalization-Aware Feature Selection. Bukan genetic algorithm: ini ranking terpadu (C3) ditambah
-aturan multi-objective (C4) berupa Pareto front akurasi lintas sumber vs biaya ekstraksi, dengan aturan pemilihan tetap
-(termurah dalam toleransi 0,01 AP dari yang terbaik, sama dengan aturan budget v1). Tafsiran ini dicatat di D-41.
+aturan multi-objective (C4) berupa kurva AP lintas sumber vs biaya parsing+ekstraksi, dengan aturan pemilihan tetap
+(termurah dalam toleransi 0,01 AP dari AP terbaik setiap ranking, dengan toleransi yang sama seperti budget v1). Tafsiran ini dicatat di D-41.
 
 **Q: DA-GAFS memakai label dataset target. Bukankah itu kebocoran?**
 A: Label FIT koleksi target dipakai **hanya untuk memilih fitur dan kombinasi model**, tidak untuk melatih model atau
@@ -152,24 +138,29 @@ sumber ketiga (Future Work i).
 **Q: Kenapa tidak dievaluasi di TEST?**
 A: TEST sudah dibuka sekali untuk protokol v1 yang dibekukan. Memakai TEST lagi untuk metode yang dirancang setelah
 melihat hasil v1 berarti reuse holdout. Aturan proyek: perubahan memerlukan protocol v2 dan holdout baru, atau dilabel
-exploratory. Kami membuktikan VAL target mereproduksi TEST (LightGBM 0,928 vs 0,922 dan 0,783 vs 0,790).
+exploratory. Hasil VAL target mendekati TEST pada dua contoh yang dilaporkan; itu pemeriksaan deskriptif, bukan validasi independen baru (LightGBM 0,928 vs 0,922 dan 0,783 vs 0,790).
 
-**Q: Gate arah malah tidak membantu. Bukankah berarti komponen C2 gagal?**
-A: C2 berhasil *mendeteksi* pembalikan secara robust, tetapi *keputusan* membuang fitur tersebut salah untuk model pohon.
-`subdomain_label_count` berbalik arah secara marginal, namun tetap fitur terpenting lintas sumber. Kemungkinan besar karena
-dipakai bersama fitur host lain (belum kami uji langsung). Ini hasil negatif yang informatif: unit keputusan seharusnya
-asosiasi kondisional (misalnya kesepakatan tanda SHAP per irisan), bukan marginal. Kami tidak menyetel ulang gate setelah
-melihat hasil, karena itu akan menjadi p-hacking.
+**Q: Apakah gate arah membantu atau gagal?**
+A: Efeknya berbeda menurut classifier. Kontras matched-k HP→EBBU adalah −0,007 untuk RF dan +0,006 untuk LightGBM. Gate menurunkan skor/ranking; fitur konflik tidak dilarang masuk. F23 masuk kembali pada prefix final 35 fitur. Prefix berubah dalam banyak fitur, sehingga hasilnya tidak membuktikan efek tunggal F23 atau interaksi fitur.
 
-**Q: Kalau DA-GAFS ≈ ALL, apa kontribusinya?**
-A: Ada tiga. (1) Ablation yang memisahkan apa yang membantu (bukti lintas sumber) dari yang tidak (gate arah).
-(2) Subset lintas sumber 12 fitur dengan biaya ekstraksi separuh yang jauh lebih baik dari subset source-only (+0,048/+0,066).
-(3) C5 mencegah ensemble yang merugikan (−0,031). Klaim kami dibatasi sebagai exploratory.
+**Q: Kalau DA-GAFS dekat ALL, apa kontribusinya?**
+A: Protokol dan ablation memperlihatkan batas seleksi: C1 tidak teridentifikasi pada budget 35 karena XS-I/XS-IS identik; gate memberi hasil campuran; aturan biaya memilih budget berbeda menurut ranking; dan FIT memilih LightGBM tunggal. XS-I 12 fitur adalah temuan post-hoc, bukan kemenangan seluruh komponen DA-GAFS.
 
 **Q: Evaluasi subset 12 fitur itu post-hoc. Bagaimana mempertanggungjawabkannya?**
 A: Diputuskan setelah melihat kurva **FIT** (bukan target VAL). Titiknya dipilih oleh aturan yang sama yang sudah
 ditetapkan, tidak ada parameter yang diubah, dan statusnya dilabel post-hoc di D-42, paper, notebook dan slide.
-Alasannya: pada k*=35 ablation matched-k identik dengan ALL, sehingga komponen biaya tidak bisa dinilai tanpa evaluasi ini.
+Alasannya: pada k*=35 XS-I dan XS-IS memilih set yang sama dan konfigurasi ini dekat ALL, sehingga komponen biaya tidak bisa dinilai tanpa evaluasi ini.
+
+**Q: Subset lintas sumber memakai 12 fitur, STABLE-PI dari HP hanya 8. Bukankah menangnya karena fiturnya lebih banyak?**
+A: Sebagian mungkin, dan ini kami tulis di paper: perbandingannya tidak pada k yang sama. Dua hal membatasi penjelasan itu.
+(1) Untuk RF, subset 12 fitur juga mengalahkan ALL dengan 37 fitur di HP→EBBU (+0,013), jadi "lebih banyak fitur" saja
+tidak cukup menjelaskan. (2) Untuk LightGBM, ALL masih lebih baik (−0,022), jadi kami tidak mengklaim subset ini
+mengungguli semua fitur. Uji matched-k antara ranking lintas sumber dan source-only adalah langkah berikutnya.
+
+**Q: Error analysis HP→EBBU: kenapa banyak URL benign EBBU tanpa subdomain ditandai phishing?**
+A: Pembalikan subdomain tidak menjelaskan false positive ini, karena di HP URL tanpa subdomain justru cenderung benign.
+Pembalikan itu menjelaskan sisi lain, yaitu phishing EBBU dengan satu subdomain yang lolos (FNR 53%). Contoh FP paling
+yakin adalah URL benign plain-HTTP yang panjang dengan path dokumen/tracking. Kami tidak mengklaim penyebab tunggal.
 
 **Q: Kenapa C1 (XS-IS − XS-I) bernilai tepat 0?**
 A: Pada k=35 kedua ranking memilih himpunan fitur yang sama (ALL dikurangi dua fitur yang hampir konstan). Efek C1 tidak
@@ -177,7 +168,7 @@ bisa dipisahkan pada budget itu. Pada k* masing-masing (12 vs 13), XS-IS sedikit
 (selisih ≤ 0,009 F1), jadi menambahkan stabilitas di atas importance gabungan tidak membantu di benchmark ini.
 
 **Q: Kenapa ensemble tidak lebih baik?**
-A: LogReg mentransfer buruk (RQ5), jadi rata-rata probabilitas ikut turun. Aturan C5 memilih kombinasi dengan AP lintas
+A: Ensemble penuh memiliki F1 lebih rendah pada target VAL arah sulit. LogReg juga mentransfer buruk pada RQ5, tetapi perbandingan ini tidak mengisolasi kontribusi setiap anggota. Aturan C5 memilih kombinasi dengan AP lintas
 sumber di FIT, yaitu LightGBM tunggal, dan itu terkonfirmasi di VAL. Ensemble berbobot atau stacking adalah langkah
 berikutnya, bukan klaim saat ini.
 
@@ -236,7 +227,7 @@ Semuanya memerlukan protokol v2 dan holdout baru.
 - STABLE-PI tidak menyamai ALL; manfaatnya hanya di satu arah.
 - RQ5 dan RQ6 bersifat exploratory dan dilakukan setelah freeze (walau tanpa TEST); evaluasi subset 12 fitur adalah post-hoc (D-42).
 - DA-GAFS memakai label FIT koleksi target untuk seleksi; ini bukan transfer zero-shot dan tidak ada sumber ketiga.
-- Gate arah (C2), komponen paling baru, tidak meningkatkan transfer.
+- Efek gate arah berbeda menurut classifier; lihat klarifikasi terbaru di bawah.
 - Data mentah tidak bisa diredistribusi (lisensi tidak jelas); repo menyediakan downloader dan hash.
 
 ## 5. Klaim yang tidak boleh diucapkan
@@ -252,3 +243,12 @@ Semuanya memerlukan protokol v2 dan holdout baru.
 - [ ] Anggota kedua melakukan commit sendiri ke repo (penilaian berdasarkan kontribusi commit).
 - [ ] Latihan 15 menit dengan `slides/slides.pdf` (22 slide termasuk 2 backup; bagian DA-GAFS slide 13–17).
 - [ ] Buka notebook pada Part 8 · RQ5/RQ6 (step 8.19–8.36) sebagai demo bila diminta.
+
+
+## Klarifikasi hasil untuk defense — 29 November 2026
+
+- Asal koleksi berbeda dari asal file: EBBU berasal dari penelitian Sahingoz/Buber (PhishTank dan hasil Yandex menurut Rashid §4.2); HP dikompilasi Rashid dari HISPAR dan Phishstats (19 Juni–26 Agustus 2022 untuk phishing, skor >5). Repo/commit mengidentifikasi file yang dipakai. Tanggal koleksi EBBU dan benign HP tidak dipastikan oleh audit ini.
+- C1 adalah stabilitas lintas sumber; XS-I hanya memakai pooled importance. XS-I yang berhasil tidak membuktikan manfaat C1. Pada k=35, XS-I dan XS-IS identik.
+- Gate mengubah ranking, bukan menghapus permanen. F23 masuk kembali pada subset DA-GAFS 35 fitur. Kontras gate HP→EBBU: RF −0.007 [−0.011, −0.004], LightGBM +0.006 [+0.002, +0.010]. Jangan menyebut gate selalu merugikan. Angka kutipan ini mengikuti macro hasil, bukan sumber angka naskah.
+- XS-I 12 fitur adalah post-hoc. Terhadap STABLE-PI, budget dan akses label berubah; terhadap ALL, hasil HP→EBBU lebih baik untuk RF dan lebih buruk untuk LightGBM. Rasio biaya 0.53 hanya parsing+ekstraksi.
+- Perbedaan HTTPS, periode dan proses pengumpulan bukan bukti mekanisme kausal. Kinerja LogReg sendiri tidak mengisolasi kontribusinya pada selisih ensemble.

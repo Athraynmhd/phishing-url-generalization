@@ -6,6 +6,10 @@
 \setbeamertemplate{footline}[frame number]
 \setbeamerfont{frametitle}{series=\bfseries}
 \usepackage{booktabs,graphicx,tikz}
+% One typeface (Times) for text, math, identifiers and figures, as in the paper.
+\usefonttheme{serif}
+\usepackage{newtxtext,newtxmath}
+\renewcommand{\ttdefault}{\rmdefault}
 \usetikzlibrary{positioning,arrows.meta}
 \graphicspath{{../manuscript/corrected/generated/}}
 \input{../manuscript/corrected/generated/macros.tex}
@@ -17,7 +21,7 @@
 
 \title{DA-GAFS}
 \subtitle{Direction- and Generalization-Aware Feature Selection for Cross-Source Phishing URL Detection}
-\author{[TEAM MEMBER 1 FULL NAME] \and [TEAM MEMBER 2 FULL NAME]}
+\author{[TEAM MEMBER 1 FULL NAME] \and Mosa Ebrahemi}
 \institute{Project category: General Machine Learning (application project)}
 \date{}
 
@@ -37,7 +41,7 @@
 \end{itemize}
 \vspace{1em}
 \begin{block}{Goal}
-Find which lexical features \key{survive the move to another collection}: first under a strict source-only protocol, then with \key{DA-GAFS}, a selector built from five components (cross-source stability, directional consistency, unified ranking, accuracy--cost budget, generalization-aware ensemble).
+Find which lexical features \key{survive the move to another collection}: first under a strict source-only protocol, then with \key{DA-GAFS}, a selector built from five components (cross-source stability, directional consistency, unified ranking, AP--cost budget, generalization-aware ensemble).
 \end{block}
 \end{frame}
 
@@ -66,7 +70,7 @@ Find which lexical features \key{survive the move to another collection}: first 
 Study & What it does & What we do differently \\
 \midrule
 S\'anchez-Paniagua et al.\ 2022 (IEEE Access) & RF, LightGBM, TF-IDF+LR on URL data; legitimate-login representativeness & Other datasets; transfer between collections; no replication claim \\
-Rashid et al.\ 2024 (Computer Networks) & Cross-dataset transfer; \key{UDA} uses unlabelled target data; HP dataset & \key{No} target data at all; domain-disjoint splits; both directions \\
+Rashid et al.\ 2024 (Computer Networks) & Cross-dataset transfer; \key{UDA} uses unlabelled target data; HP dataset & v1: no target data for learning; identities used for purge. RQ6: labelled target FIT for selection \\
 Misiek \& Hyla 2026; Kanon et al.\ 2026 & Feature stability across datasets; cost & Stage 1: \key{one} source only; DA-GAFS adds a \key{direction} test, cost-aware budget and ensemble \\
 \bottomrule
 \end{tabular}
@@ -232,16 +236,16 @@ Selection uses labelled \textbf{FIT of both collections}; models are fitted on s
 \end{columns}
 \end{frame}
 
-\begin{frame}{C4: the gate costs accuracy, so the budget rule refuses to compress}
+\begin{frame}{C4: selected budgets differ across rankings}
 \begin{columns}[T]
 \column{0.55\textwidth}
 \includegraphics[width=\linewidth]{fig_pareto.pdf}
 \column{0.45\textwidth}
 \small
 \begin{itemize}
-\item Without the subdomain count, cross-source AP $\le$ \textcolor{warn}{\res{gAPnoTop}}; XS-I reaches \res{gAPbestI}.
+\item For evaluated DA-GAFS prefixes before F23 enters, FIT AP $\le$ \textcolor{warn}{\res{gAPnoTop}}; XS-I reaches \res{gAPbestI}.
 \item Rule picks $k^*$ = \key{\res{gKI}} (XS-I), \res{gKIS} (XS-IS), but \textcolor{warn}{\res{gK}} for DA-GAFS.
-\item At $k$=\res{gK}, XS-I and XS-IS choose the same set: C1 not separable there.
+\item F23 returns in the final DA-GAFS prefix. Prefixes change multiple features; no isolated F23 effect is established. At $k$=\res{gK}, XS-I and XS-IS coincide: C1 is not separable.
 \end{itemize}
 \end{columns}
 \end{frame}
@@ -252,27 +256,29 @@ Selection uses labelled \textbf{FIT of both collections}; models are fitted on s
 \vspace{1mm}
 \small
 \begin{itemize}
-\item DA-GAFS $\approx$ ALL: LightGBM HP$\rightarrow$EBBU \res{gDLDAALB} \res{gDLDAALBCI}.
-\item Post-hoc XS-I, \res{hKI} features at \res{hRelI}$\times$ extraction time: vs.\ source-only STABLE-PI HP$\rightarrow$EBBU \key{\res{gDRISTB}} (RF), \key{\res{gDLISTB}} (LightGBM); RF vs.\ ALL \res{gDRIALB}.
-\item C5 keeps a single \res{gGAE}; the 3-model average would lose \textcolor{warn}{\res{gDENS3B}}.
+\item DA-GAFS point differences from ALL are within 0.01 F1 (no equivalence test): LightGBM HP$\rightarrow$EBBU \res{gDLDAALB} \res{gDLDAALBCI}.
+\item Post-hoc XS-I, \res{hKI} features at \res{hRelI}$\times$ extraction time: vs.\ source-only STABLE-PI HP$\rightarrow$EBBU \key{\res{gDRISTB}} (RF), \key{\res{gDLISTB}} (LightGBM); vs.\ ALL: RF \res{gDRIALB}, LightGBM \res{gDLIALB}. Budget and label access differ from STABLE-PI.
+\item C5 keeps a single \res{gGAE}; the 3-model minus selected F1 difference is \textcolor{warn}{\res{gDENS3B}} (HP$\rightarrow$EBBU).
 \end{itemize}
 \end{frame}
 
 \begin{frame}{Component findings}
-\begin{block}{Works}
-\key{C1 cross-source evidence}: a compact subset chosen with both collections transfers far better than a source-only subset, at about half the extraction cost. \key{C4} exposes the trade-off; \key{C5} blocks a harmful ensemble.
+\begin{block}{What the ablations identify}
+\textbf{C1:} XS-I and XS-IS coincide at matched $k=\res{gK}$; the stability increment is not identified there. The compact post-hoc result belongs to pooled-importance XS-I.\\
+\textbf{C2/C3:} gate contrast on HP$\rightarrow$EBBU: RF \res{gDRDAISB} \res{gDRDAISBCI}; LightGBM \res{gDLDAISB} \res{gDLDAISBCI}. Effects differ by classifier; F23 remains selected.
 \end{block}
-\begin{alertblock}{Does not work}
-\key{C2 marginal direction gate}: it finds real reversals, but removing the reversed subdomain count costs more than it saves, because the tree ensembles still use it.
-\end{alertblock}
-\small\textbf{Limits:} uses target-collection FIT labels for selection; one split, 3 seeds; post-hoc compact-subset evaluation; no third source.
+\begin{block}{Selection and cost}
+\textbf{C4:} 35 features for DA-GAFS versus 12 for XS-I under per-ranking AP tolerance. Timing ratio covers parsing+extraction only.\\
+\textbf{C5:} FIT selects LightGBM alone; VAL compares that choice with the full ensemble. No causal attribution to LogReg is established.
+\end{block}
+\small\textbf{Limits:} labelled FIT of both collections; one split, three seeds; post-hoc compact-subset evaluation; no unseen third collection.
 \end{frame}
 
 % ------------------------------------------------------------------ DISCUSSION
 \section{Discussion}
 \begin{frame}{Discussion}
 \begin{block}{Did we get what we wanted?}
-Partly. STABLE-PI beat MEAN-PI in the hard direction, neutral in the other; a source-only compact model did \emph{not} keep ALL-feature transfer. With cross-source evidence a \res{hKI}-feature subset did, for RF. The direction gate, the most novel component, did not help. The errors point to a plausible \key{mechanism}: period-dependent (HTTPS) and reversed (subdomain) cues.
+Partly. STABLE-PI beat MEAN-PI in the hard direction, neutral in the other; a source-only compact model did \emph{not} keep ALL-feature transfer. With cross-source evidence a \res{hKI}-feature subset did, for RF. Gate effects differ by classifier. Error slices and HTTPS/host associations describe the benchmark; collection process, period and prevalence are not separated.
 \end{block}
 \begin{block}{What we would do differently}
 Pre-register LogReg and the HTTPS rule as baselines; analyse class-conditional differences of both sources \emph{before} designing selectors; plan a third source; report AP-based contrasts next to F1 to separate ranking from threshold transfer.
@@ -291,7 +297,7 @@ Pre-register LogReg and the HTTPS rule as baselines; analyse class-conditional d
 \end{enumerate}
 \vspace{1em}
 \begin{block}{Take-home}
-Lexical detectors transfer \emph{asymmetrically}. Select features with evidence from \key{more than one source}, and keep cues whose marginal direction flips: tree ensembles can still use them.
+Lexical detectors transfer \emph{asymmetrically}. Pooled-importance XS-I is a promising post-hoc compact subset here. Direction reversals alone do not establish which features should be excluded; validation on an untouched third collection is needed.
 \end{block}
 \end{frame}
 
