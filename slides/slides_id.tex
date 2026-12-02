@@ -210,8 +210,17 @@ DA-GAFS memakai \textbf{label FIT kedua koleksi} untuk memilih fitur, jadi bukan
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Diskusi dan pekerjaan lanjutan}
+\begin{frame}{Diskusi}
 \begin{columns}[T]
+\column{0.5\textwidth}
+\begin{block}{Mengapa hasilnya begini?}
+\small
+\begin{itemize}
+\item Kedua koleksi dikumpulkan dengan cara berbeda: HP benign kebanyakan situs populer ber-HTTPS, EBBU phishing hampir tidak pernah HTTPS.
+\item Model belajar \key{jejak cara pengumpulan data}, bukan hanya ciri phishing, sehingga sebagian isyarat berbalik arti di koleksi lain.
+\item Stabilitas yang diukur di dalam satu koleksi tidak bisa melihat pembalikan itu.
+\end{itemize}
+\end{block}
 \column{0.5\textwidth}
 \begin{block}{Apakah tujuan tercapai? Sebagian.}
 \small
@@ -219,22 +228,24 @@ DA-GAFS memakai \textbf{label FIT kedua koleksi} untuk memilih fitur, jadi bukan
 \item STABLE-PI menang hanya di satu arah, tipis di atas tebakan ``semua phishing''.
 \item Tidak ada subset kecil yang menyamai 37 fitur.
 \item Label target lebih berguna untuk melatih daripada untuk memilih fitur.
-\item Yang akan diubah: tetapkan baseline sederhana sejak awal; ulangi split.
 \end{itemize}
-\end{block}
-\column{0.5\textwidth}
-\begin{block}{Pekerjaan lanjutan}
-\small
-\begin{enumerate}
-\item Split domain berulang dengan protokol baru.
-\item Gerbang arah per irisan data, bukan global.
-\item Kalibrasi ulang ambang tanpa label target.
-\item Ulangi pengukuran biaya.
-\end{enumerate}
 \end{block}
 \end{columns}
 \vspace{2mm}
+\begin{block}{Yang akan kami lakukan berbeda}
+\small Siapkan baseline sederhana (LogReg, aturan HTTPS) dan bandingkan sebaran fitur kedua koleksi \emph{sebelum} merancang metode; uji beberapa pembagian data, bukan satu.
+\end{block}
 \small\textbf{Batasan:} dua dataset lama, satu split, 3 seed; RQ5--RQ6 eksploratif.
+\end{frame}
+
+\begin{frame}{Pekerjaan lanjutan (tetap dalam EBBU/HP)}
+\begin{enumerate}
+\item \key{Split berulang}: ulangi pembagian per domain dengan protokol baru, agar terlihat seberapa besar hasil bergantung pada satu split.
+\item \key{Gerbang arah per irisan data}: periksa arah fitur per kelompok (mis.\ HTTPS vs.\ bukan), bukan sekali untuk seluruh data.
+\item \key{Kalibrasi ambang tanpa label target}: ambang dari sumber sering tidak cocok di target, walau urutan skornya benar.
+\item \key{Baseline yang adil sejak awal}: model gabungan dan aturan satu fitur ditetapkan sebelum eksperimen.
+\item \key{Biaya}: ulangi pengukuran waktu dengan lebih banyak pengulangan.
+\end{enumerate}
 \end{frame}
 
 \begin{frame}{Kesimpulan}
@@ -246,63 +257,6 @@ DA-GAFS memakai \textbf{label FIT kedua koleksi} untuk memilih fitur, jadi bukan
 \end{itemize}
 \vspace{1em}
 \small Klaim terbatas pada EBBU/HP; tidak ada klaim selector unggul secara umum atau lebih baik dari UDA.
-\end{frame}
-
-\begin{frame}
-\centering\Large Terima kasih. Pertanyaan?
-\end{frame}
-
-% ================================================================== CADANGAN (untuk tanya jawab)
-\appendix
-\section{Cadangan}
-
-\begin{frame}{Cadangan: kontrol protokol}
-\small
-\begin{itemize}
-\item Loader pengembangan menolak TEST; label TEST disimpan terpisah dan hanya dibaca evaluator.
-\item Manifest freeze meng-hash kode, konfigurasi, split, fitur, dan semua model (hash \texttt{\res{freezeHash}}) sebelum TEST.
-\item Nested CV: PI dihitung ulang hanya pada outer-train.
-\item RQ5/RQ6 hanya FIT/VAL; tes gagal bila menyentuh TEST.
-\item VAL target mereproduksi TEST target: LightGBM \res{xLGBMTgtA} vs.\ \res{F1ABLGBMALL} (EBBU$\rightarrow$HP), \res{xLGBMTgtB} vs.\ \res{F1BALGBMALL} (HP$\rightarrow$EBBU).
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Cadangan: baseline dan ablasi HTTPS (VAL)}
-\centering\scriptsize
-\input{../manuscript/corrected/generated/tab_baseline.tex}
-\vspace{2mm}
-\begin{itemize}\small
-\item LogReg baik di dalam sumber, tetapi EBBU$\rightarrow$HP F1 \res{xLRTgtA} dengan AUC \res{xLRTgtAUCA}: urutan skor berpindah, \key{ambangnya tidak}.
-\item Tanpa HTTPS, F1 transfer turun (ALL $-$ tanpa HTTPS: \res{xDLGBMnoHA} / \res{xDLGBMnoHB}, LightGBM).
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Cadangan: analisis error per irisan}
-\centering
-\resizebox{0.6\linewidth}{!}{\input{../manuscript/corrected/generated/tab_slices.tex}}
-\vspace{2mm}
-\begin{itemize}\small
-\item HP$\rightarrow$EBBU melewatkan \res{xBSub1FNR}\% phishing dengan satu subdomain, \res{xBSub0FNR}\% tanpa subdomain; menandai \res{xBSub0FPR}\% URL benign tanpa subdomain.
-\end{itemize}
-\end{frame}
-
-\begin{frame}{Cadangan: SHAP dan latensi}
-\begin{columns}[c]
-\column{0.5\textwidth}
-\includegraphics[width=\linewidth]{fig_shap.pdf}
-\column{0.5\textwidth}
-\includegraphics[width=\linewidth]{fig_latency.pdf}
-\end{columns}
-\end{frame}
-
-\begin{frame}{Cadangan: DA-GAFS C1--C2 dan C4}
-\begin{columns}[c]
-\column{0.5\textwidth}
-\includegraphics[width=\linewidth,height=0.7\textheight,keepaspectratio]{fig_dagafs_scores.pdf}
-\column{0.5\textwidth}
-\includegraphics[width=\linewidth]{fig_pareto.pdf}
-\end{columns}
-\small Konflik arah: \res{gConflictList}. Budget terpilih: XS-I \res{gKI}, XS-IS \res{gKIS}, DA-GAFS \res{gK}.
 \end{frame}
 
 \end{document}

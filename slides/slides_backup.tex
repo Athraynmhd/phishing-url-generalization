@@ -1,0 +1,83 @@
+% Backup slides for Q&A (split from slides.tex). Numbers come only from the manuscript generated macros.
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{default}
+\usecolortheme{dove}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamerfont{frametitle}{series=\bfseries}
+\usepackage{booktabs,graphicx,tikz,array}
+% One typeface (Times) for text, math, identifiers and figures, as in the paper.
+\usefonttheme{serif}
+\usepackage{newtxtext,newtxmath}
+\renewcommand{\ttdefault}{\rmdefault}
+\usetikzlibrary{positioning,arrows.meta}
+\graphicspath{{../manuscript/corrected/generated/}}
+\input{../manuscript/corrected/generated/macros.tex}
+\input{../manuscript/corrected/generated/ext_macros.tex}
+\input{../manuscript/corrected/generated/dagafs_macros.tex}
+\input{../manuscript/corrected/generated/review_macros.tex}
+\definecolor{acc}{HTML}{2a78d6}
+\definecolor{warn}{HTML}{eb6834}
+\newcommand{\key}[1]{{\color{acc}\textbf{#1}}}
+
+\title{DA-GAFS}
+\subtitle{Asymmetric Transfer, Reversed Cues and the Limits of DA-GAFS Feature Selection\\for Cross-Source Phishing URL Detection}
+\author{Athar Rayyan Muhammad \and Mosa Ebrahemi}
+\institute{Master's Programme in Artificial Intelligence, Universitas Syiah Kuala, Banda Aceh, Indonesia\\[1mm]
+\small Project category: General Machine Learning (application project)}
+\date{}
+
+\begin{document}
+
+\section{Backup}
+
+\begin{frame}{Backup: protocol controls}
+\small
+\begin{itemize}
+\item The development loader refuses TEST; TEST labels are stored separately and read only by the evaluator.
+\item The freeze manifest hashes code, configs, splits, features and all models (hash \texttt{\res{freezeHash}}) before TEST.
+\item Nested CV: PI recomputed on outer-train only.
+\item RQ5/RQ6 use FIT/VAL only; tests fail if they touch TEST.
+\item Target VAL reproduces target TEST: LightGBM \res{xLGBMTgtA} vs.\ \res{F1ABLGBMALL} (EBBU$\rightarrow$HP), \res{xLGBMTgtB} vs.\ \res{F1BALGBMALL} (HP$\rightarrow$EBBU).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: baselines and HTTPS ablation (VAL)}
+\centering\scriptsize
+\input{../manuscript/corrected/generated/tab_baseline.tex}
+\vspace{2mm}
+\begin{itemize}\small
+\item LogReg is fine within a source, but EBBU$\rightarrow$HP F1 is \res{xLRTgtA} with AUC \res{xLRTgtAUCA}: the score ranking transfers, \key{the threshold does not}.
+\item Without HTTPS, transfer F1 drops (ALL $-$ no-HTTPS: \res{xDLGBMnoHA} / \res{xDLGBMnoHB}, LightGBM).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: error analysis by slice}
+\centering
+\resizebox{0.6\linewidth}{!}{\input{../manuscript/corrected/generated/tab_slices.tex}}
+\vspace{2mm}
+\begin{itemize}\small
+\item HP$\rightarrow$EBBU misses \res{xBSub1FNR}\% of phishing with one subdomain, \res{xBSub0FNR}\% without; flags \res{xBSub0FPR}\% of benign URLs without a subdomain.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: SHAP and latency}
+\begin{columns}[c]
+\column{0.5\textwidth}
+\includegraphics[width=\linewidth]{fig_shap.pdf}
+\column{0.5\textwidth}
+\includegraphics[width=\linewidth]{fig_latency.pdf}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Backup: DA-GAFS C1--C2 and C4}
+\begin{columns}[c]
+\column{0.5\textwidth}
+\includegraphics[width=\linewidth,height=0.7\textheight,keepaspectratio]{fig_dagafs_scores.pdf}
+\column{0.5\textwidth}
+\includegraphics[width=\linewidth]{fig_pareto.pdf}
+\end{columns}
+\small Direction conflicts: \res{gConflictList}. Selected budgets: XS-I \res{gKI}, XS-IS \res{gKIS}, DA-GAFS \res{gK}.
+\end{frame}
+
+\end{document}
