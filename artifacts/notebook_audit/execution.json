@@ -1,10 +1,10 @@
 {
-  "code_cells_executed": 71,
+  "code_cells_executed": 75,
   "error_outputs": 0,
-  "executed_at_utc": "20261129T083433211644Z",
+  "executed_at_utc": "20261202T034335834569Z",
   "freeze_hash": "069912e332d788120e4ba358b1f8cd3dc5f0903d783249a87567ce00d6efc8da",
   "kernel": "phishresearch",
-  "notebook_sha256": "ebd984294878a15aa93a2bc55f03e1f579f97e704479cdf972269ba86f35d46c",
+  "notebook_sha256": "d5d62a89287d96c4c4d5c9462cc55d17d401867949574931c35a000ee4850b3f",
   "protected_output_sha256": {
     "artifacts\\analysis\\benchmark.csv": "6096c9399b2916f1c91b21d9797f61812a908ce2b3be670759a90cca1b7260b6",
     "artifacts\\analysis\\benchmark.json": "0f76a63676bf0ded78c7b4977fa0351ba620e83b26cda7b9934bb04c46543564",
@@ -64,6 +64,6 @@
   },
   "protected_outputs_unchanged": true,
   "runner_python": "C:\\Program Files\\Python310\\python.exe",
-  "seconds": 20.08127619998413,
+  "seconds": 24.220138899996527,
   "status": "passed"
 }

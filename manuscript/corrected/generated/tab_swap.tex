@@ -1,0 +1,13 @@
+\begin{tabular}{llllcc}
+\toprule
+Source & Seed & STABLE-PI only & MEAN-PI only & $\Delta$F1 RF & $\Delta$F1 LGBM \\
+\midrule
+EBBU & 17 & none & none & +0.000 & +0.000 \\
+EBBU & 29 & \texttt{host\_digit\_ratio} & \texttt{question\_count} & +0.002 & -0.002 \\
+EBBU & 43 & \texttt{char\_entropy} & \texttt{host\_digit\_ratio} & -0.004 & +0.001 \\
+\midrule
+HP & 17 & \texttt{is\_https} & \texttt{letter\_count} & +0.095 & +0.073 \\
+HP & 29 & \texttt{max\_alnum\_run} & \texttt{letter\_count} & +0.014 & +0.039 \\
+HP & 43 & \texttt{is\_https} & \texttt{letter\_count} & +0.066 & +0.120 \\
+\bottomrule
+\end{tabular}

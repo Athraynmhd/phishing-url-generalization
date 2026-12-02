@@ -1,4 +1,31 @@
+## Tabel utama + baseline pooled — 2 Desember 2026 (D-47)
+
+- [x] D-47 dicatat sebelum run (eksploratif, FIT/VAL saja, TEST v1 tidak dibuka).
+- [x] `extensions/pooled.py` + `notebooks/run_pooled.py`: RF/LightGBM 37 fitur pada FIT EBBU+HP, ambang pooled VAL; artefak `artifacts/extensions/pooled/`.
+- [x] `build_review_macros.py`: tab_main (F1_norm, FPR @F1-max, baris semua-phishing), baris pooled di tab_dagafs, makro rvNorm/rvMcc/rvFpr/rvPool.
+- [x] Paper 10 halaman isi + referensi; 0 overfull; unit test 66 lulus; freeze 069912e332d7.
+- [x] Slide (RQ1, RQ6, Conclusion; 22 halaman, 0 overfull) dan notebook (Step 8.5b, 11.5b, ringkasan 12.1/12.6; 75/75 sel lulus) diperbarui.
+- [ ] Belum: abstrak belum memuat hasil pooled; bukan konfirmatori.
+
 # TASKS / evidence log
+
+## Perbaikan hasil review paper, notebook, slide — 1 Desember 2026 (D-46)
+
+**Selesai untuk temuan teknis.** Dikoreksi: arah ablasi RQ5 (ALL − no-HTTPS);
+penjelasan error subdomain HP→EBBU; urutan top domain/attrition, pembulatan
+latensi dan kontras, format residual serta dua pengukuran waktu di notebook.
+Ditambahkan sebagai analisis **post-hoc deskriptif**: pertukaran satu fitur
+STABLE-PI/MEAN-PI, pembanding "semua phishing", ketimpangan ukuran domain
+antarpartisi, catatan noise latensi, fitur SHAP teratas dan efek gate.
+Generator angka: `notebooks/build_review_macros.py`. Tabel posisi dua paper
+(dulu Table I) dihapus agar laporan tetap **10 halaman isi + 1 halaman
+referensi**, 0 Overfull/undefined; slide **22 halaman**, 0 Overfull.
+Notebook **73/73 sel lulus**, freeze valid, 55/55 keluaran terlindungi identik.
+`python -m pytest -q`: **87 passed in 637.81s**; sesudahnya hanya pembulatan
+tampilan `nbviz.contrast_frame` yang berubah, `tests/unit`: **66 passed**.
+Tidak ada fitting, evaluasi ulang, atau pembacaan label TEST individual.
+**Belum:** nama/afiliasi/email anggota pertama, keputusan judul DA-GAFS dan
+sitasi fondasi (RF/LightGBM/SHAP/EBBU) bersama pembimbing, commit anggota kedua.
 
 ## Notebook editorial flow — 29 November 2026 (D-45)
 

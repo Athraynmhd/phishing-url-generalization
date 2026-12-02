@@ -84,7 +84,41 @@ def attrition_table(audit: dict) -> pd.DataFrame:
     for s in "AB":
         for st, v in audit["sources"][s]["stages"].items():
             rows.append({"source": SRC_NAME[s], "stage": st.replace("after_", "after "), **v})
-    return pd.DataFrame(rows).pivot_table(index="stage", columns="source", values=["n", "benign", "phishing"], sort=False)
+    t = pd.DataFrame(rows).pivot_table(index="stage", columns="source", values=["n", "benign", "phishing"])
+    order = ("loaded", "after parse_quarantine", "after within_source_duplicate", "after label_conflict",
+             "after cross_source_domain_purge")           # pipeline order; saved JSON keys are alphabetical
+    return t.reindex([s for s in order if s in t.index] + [s for s in t.index if s not in order])
+
+
+def selector_swaps(paths: Paths) -> pd.DataFrame:
+    """Features unique to STABLE-PI / MEAN-PI at matched k, with the saved per-seed target-TEST delta (D-46, post-hoc)."""
+    con = read_json(paths.analysis / "contrasts.json")["primary"]
+    seeds = sorted(read_json(paths.freeze)["body"]["seeds"])
+    rows = []
+    for s in "AB":
+        for i, seed in enumerate(seeds):
+            diff, delta = {}, {}
+            for m in ("RF", "LGBM"):
+                got = {}
+                for sel in ("STABLE_PI", "MEAN_PI"):
+                    f = list((paths.dev / s / "bundles").glob(f"{s}-{m}-{sel}-k*-s{seed}.json"))
+                    if len(f) != 1:
+                        raise GateError(f"expected one {s}-{m}-{sel} bundle for seed {seed}")
+                    got[sel] = set(read_json(f[0])["feature_ids"])
+                diff[m] = (sorted(got["STABLE_PI"] - got["MEAN_PI"]), sorted(got["MEAN_PI"] - got["STABLE_PI"]))
+                delta[m] = next(c for c in con if c["source"] == s and c["target"] != s and c["model"] == m)["per_seed_delta"][i]
+            if diff["RF"] != diff["LGBM"]:
+                raise GateError("selected sets differ between classifiers; table layout assumes they do not")
+            rows.append({"source": SRC_NAME[s], "seed": seed, "stable_only": diff["RF"][0], "mean_only": diff["RF"][1],
+                         "delta_rf": delta["RF"], "delta_lgbm": delta["LGBM"]})
+    return pd.DataFrame(rows)
+
+
+def largest_groups_by_partition(splits: pd.DataFrame) -> pd.DataFrame:
+    size = splits.groupby(["dataset_id", "partition", "group_id"]).size()
+    t = size.groupby(level=[0, 1]).agg(urls="sum", domains="count", largest="max")
+    t["largest_share_pct"] = 100 * t.largest / t.urls
+    return t.rename(index=SRC_NAME, level=0)
 
 
 def reason_table(records: pd.DataFrame) -> pd.DataFrame:
@@ -269,7 +303,7 @@ def transfer_table(analysis: Path) -> pd.DataFrame:
 def contrast_frame(items: list, f1_abs: float) -> pd.DataFrame:
     return pd.DataFrame([{"cell": f"{SRC_NAME[c['source']]} → {SRC_NAME[c['target']]}", "model": c["model"],
                           "contrast": f"{c['a']} − {c['b']}", "k (a | b)": f"{c['k_a']} | {c['k_b']}",
-                          "ΔF1": round(c["delta"], 4), "CI low": round(c["ci_low"], 4), "CI high": round(c["ci_high"], 4),
+                          "ΔF1": c["delta"], "CI low": c["ci_low"], "CI high": c["ci_high"],  # unrounded; display rounds once
                           "per seed": [round(x, 4) for x in c["per_seed_delta"]], "same model": all(c["identical_bundle"]),
                           f"|Δ| ≥ {f1_abs}": abs(c["delta"]) >= f1_abs,
                           "verdict": "CI > 0" if c["ci_low"] > 0 else "CI < 0" if c["ci_high"] < 0 else "CI includes 0"}
@@ -303,7 +337,7 @@ def relative_latency_table(analysis: Path) -> pd.DataFrame:
     b = pd.read_csv(analysis / "benchmark.csv")
     t = b[b.stage == "end_to_end"].pivot_table(index=["source", "model", "selector", "k"], columns=["threads", "batch"], values="rel_to_all")
     t.columns = [f"{a} thread · {bb}" for a, bb in t.columns]
-    return t.round(3)
+    return t                       # unrounded: rounding twice turned 0.75499 into 0.76
 
 
 def plot_latency(analysis: Path):

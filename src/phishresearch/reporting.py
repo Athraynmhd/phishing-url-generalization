@@ -312,7 +312,6 @@ def _fig_f1(plt, main, out):
                        label=CONF_LABEL[conf] if (i == 0 and ax is axes[0]) else None)
                 ax.errorbar(x, r.f1_mean, yerr=[[r.f1_mean - r.ci_low], [r.ci_high - r.f1_mean]], fmt="none",
                             ecolor=INK, elinewidth=0.6, capsize=1.5)
-                ax.text(x, 0.02, f"{r.f1_mean:.2f}", rotation=90, ha="center", va="bottom", fontsize=5, color="white")
         ax.set_title(title, fontsize=7, color=INK)
         ax.set_xticks([0, 1], ["RF", "LightGBM"])
         ax.set_ylim(0, 1.0)

@@ -5,7 +5,7 @@
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{footline}[frame number]
 \setbeamerfont{frametitle}{series=\bfseries}
-\usepackage{booktabs,graphicx,tikz}
+\usepackage{booktabs,graphicx,tikz,array}
 % One typeface (Times) for text, math, identifiers and figures, as in the paper.
 \usefonttheme{serif}
 \usepackage{newtxtext,newtxmath}
@@ -15,6 +15,7 @@
 \input{../manuscript/corrected/generated/macros.tex}
 \input{../manuscript/corrected/generated/ext_macros.tex}
 \input{../manuscript/corrected/generated/dagafs_macros.tex}
+\input{../manuscript/corrected/generated/review_macros.tex}
 \definecolor{acc}{HTML}{2a78d6}
 \definecolor{warn}{HTML}{eb6834}
 \newcommand{\key}[1]{{\color{acc}\textbf{#1}}}
@@ -65,7 +66,7 @@ Find which lexical features \key{survive the move to another collection}: first 
 \section{Related Work}
 \begin{frame}{Related work and gap}
 \small
-\begin{tabular}{p{0.24\linewidth}p{0.33\linewidth}p{0.33\linewidth}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}}
 \toprule
 Study & What it does & What we do differently \\
 \midrule
@@ -128,36 +129,47 @@ Under a strict source-only constraint, does \emph{stability} of importance help 
 EBBU$\rightarrow$HP: LightGBM F1 \res{F1AALGBMALL} internal $\rightarrow$ \key{\res{F1ABLGBMALL}} on HP (no drop).\quad
 HP$\rightarrow$EBBU: \res{F1BBLGBMALL} $\rightarrow$ \textcolor{warn}{\textbf{\res{F1BALGBMALL}}} (drop \res{DropBLGBMALL} pp).
 \vspace{1mm}
-\small Domain-balanced LightGBM ALL F1: \res{F1dbAALGBMALL}$\rightarrow$\res{F1dbABLGBMALL}, despite the URL-weighted gain.\\
+\small Normalised by the all-phishing F1 (prevalence effect): \res{rvNormAALGBM} internal vs.\ \key{\res{rvNormABLGBM}} on HP; MCC \res{rvMccAALGBM} vs.\ \res{rvMccABLGBM}.\\
+Domain-balanced LightGBM ALL F1: \res{F1dbAALGBMALL}$\rightarrow$\res{F1dbABLGBMALL}, despite the URL-weighted gain.\\
 RF ALL at the source low-FPR threshold recalls only \res{RecABRFALL} of target phishing; F1-max uses another threshold.
 \end{frame}
 
-\begin{frame}{RQ2: stability helps in the hard direction only}
-\begin{itemize}
-\item Matched-$k$ STABLE-PI $-$ MEAN-PI on target TEST F1 (pre-specified, 4 contrasts):
-  \begin{itemize}
-  \item HP$\rightarrow$EBBU: RF \key{\res{DeltaBARF}} [\res{DeltaLoBARF}, \res{DeltaHiBARF}], LightGBM \key{\res{DeltaBALGBM}} [\res{DeltaLoBALGBM}, \res{DeltaHiBALGBM}]
-  \item EBBU$\rightarrow$HP: RF \res{DeltaABRF}, LightGBM \res{DeltaABLGBM} \;(within the $\pm$0.01 band)
-  \end{itemize}
-\item But versus \key{ALL 37 features} on HP$\rightarrow$EBBU: STABLE-PI \textcolor{warn}{\res{SecBARFSTABLEALL}} (RF), \textcolor{warn}{\res{SecBALGBMSTABLEALL}} (LightGBM)
+\begin{frame}{RQ2: stability helps in the hard direction only, via one swapped feature}
+\small Pre-specified matched-$k$ STABLE-PI $-$ MEAN-PI, TEST F1. HP$\rightarrow$EBBU: RF \key{\res{DeltaBARF}} [\res{DeltaLoBARF}, \res{DeltaHiBARF}], LightGBM \key{\res{DeltaBALGBM}} [\res{DeltaLoBALGBM}, \res{DeltaHiBALGBM}]. EBBU$\rightarrow$HP: \res{DeltaABRF} / \res{DeltaABLGBM}.
+\vspace{2mm}
+
+\centering\scriptsize
+\textbf{Post-hoc: features chosen by only one ranking}\\[1mm]
+\input{../manuscript/corrected/generated/tab_swap.tex}
+\vspace{2mm}
+\begin{itemize}\small
+\item ``Flag every EBBU URL'' gives F1 \key{\res{rvTrivA}}: MEAN-PI \textcolor{warn}{\res{rvMeanRF} / \res{rvMeanL}} is below it; STABLE-PI only \res{rvStGapRF} / \res{rvStGapL} above (RF / LightGBM). AP differences: \res{rvDAPRF} / \res{rvDAPL}.
+\item ALL 37 features remain better: STABLE-PI $-$ ALL \textcolor{warn}{\res{SecBARFSTABLEALL}} / \textcolor{warn}{\res{SecBALGBMSTABLEALL}}.
 \end{itemize}
-\begin{alertblock}{Reading}
-Stability \emph{reduces the loss} from compression; compact models still trail ALL across datasets.
-\end{alertblock}
 \end{frame}
 
-\begin{frame}{RQ3: cost savings are modest}
-\begin{columns}[T]
-\column{0.55\textwidth}
+\begin{frame}{RQ3: cost savings are modest and noisy}
+\begin{columns}[c]
+\column{0.64\textwidth}
 \includegraphics[width=\linewidth]{fig_latency.pdf}
-\column{0.45\textwidth}
+\column{0.36\textwidth}
 \small
 \begin{itemize}
-\item Single URL, 1 thread: reduced subsets take \res{relLatB1Min}--\res{relLatB1Max} of ALL's end-to-end time.
-\item Batch 1024, 4 threads: \res{relLatBkMin}--\res{relLatBkMax}.
-\item Parsing+extraction = \res{extractShareMedian}\% of single-URL time; tree inference barely depends on $k$.
+\item Single URL, 1 thread: \res{relLatB1Min}--\res{relLatB1Max} of ALL's end-to-end time.
+\item Batch 1024, 4 threads: \res{relLatBkMin}--\res{relLatBkMax}; extraction saves \res{rvBkExtMin}--\res{rvBkExtMax}~$\mu$s per URL.
+\item Parsing+extraction = \res{extractShareMedian}\% of single-URL time.
+\item \textcolor{warn}{HP RF subsets measure slower than ALL}: single-URL timing is noisy; ratios are indicative.
 \end{itemize}
 \end{columns}
+\end{frame}
+
+\begin{frame}{RQ4: attributions (exploratory corrected SHAP)}
+\centering
+\includegraphics[width=\textwidth]{fig_shap.pdf}
+\begin{itemize}\small
+\item Top source features. EBBU: \res{rvShapSrcA}. HP: \res{rvShapSrcB}.
+\item On target TEST the first rank goes to \res{rvShapTgtA} / \res{rvShapTgtB}. Spearman $\rho$ \res{rhoMin}--\res{rhoMax}; descriptive, not causal.
+\end{itemize}
 \end{frame}
 
 \begin{frame}{RQ5: baselines and HTTPS ablation (VAL only, exploratory)}
@@ -167,15 +179,15 @@ Stability \emph{reduces the loss} from compression; compact models still trail A
 \begin{itemize}\small
 \item \key{LogReg}: fine inside a source (\res{xLRSrcA}/\res{xLRSrcB}), but EBBU$\rightarrow$HP F1 \textcolor{warn}{\textbf{\res{xLRTgtA}}} with AUC \res{xLRTgtAUCA}: ranking transfers, \key{threshold does not}.
 \item One rule, \key{``not HTTPS $\Rightarrow$ phishing''}, already gets F1 \res{xRuleTgtA} on HP.
-\item Removing HTTPS: $\Delta$ source F1 $\approx$ 0, $\Delta$ transfer F1 \res{xDLGBMnoHA} / \res{xDLGBMnoHB} (LightGBM).
+\item Removing HTTPS: source F1 barely moves; transfer F1 \textcolor{warn}{\emph{drops}} (ALL $-$ no-HTTPS \res{xDLGBMnoHA} / \res{xDLGBMnoHB}, LightGBM).
 \end{itemize}
 \end{frame}
 
 \begin{frame}{RQ5: some cues reverse between datasets}
-\begin{columns}[T]
-\column{0.5\textwidth}
-\includegraphics[width=\linewidth]{fig_eda.pdf}
-\column{0.5\textwidth}
+\begin{columns}[c]
+\column{0.58\textwidth}
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{fig_eda.pdf}
+\column{0.42\textwidth}
 \small
 \begin{itemize}
 \item \res{xNFlip}/\res{xNEda} features flip sign: \res{xFlipList}.
@@ -189,18 +201,14 @@ Stability measured \emph{inside one source} cannot see a cue whose meaning flips
 \end{frame}
 
 \begin{frame}{Error analysis: where the transferred models fail}
-\begin{columns}[T]
-\column{0.55\textwidth}
-\scriptsize
-\resizebox{\linewidth}{!}{\input{../manuscript/corrected/generated/tab_slices.tex}}
-\column{0.45\textwidth}
-\small
-\begin{itemize}
+\centering
+\resizebox{0.6\linewidth}{!}{\input{../manuscript/corrected/generated/tab_slices.tex}}
+\vspace{2mm}
+\begin{itemize}\small
 \item EBBU$\rightarrow$HP misses \key{\res{xAHttpsHTTPSFNR}\%} of HTTPS phishing, but only \res{xAHttpsnotHTTPSFNR}\% of HTTP phishing.
-\item HP$\rightarrow$EBBU flags \key{\res{xBSub0FPR}\%} of EBBU benign URLs without subdomain, misses \res{xBSub1FNR}\% of phishing with one.
-\item Confident FPs: long plain-HTTP document/tracking URLs. FNs: HTTPS phishing on disposable hosts.
+\item HP$\rightarrow$EBBU: misses \res{xBSub1FNR}\% of phishing with one subdomain but \res{xBSub0FNR}\% without; flags \key{\res{xBSub0FPR}\%} of benign URLs without one. The reversed cue explains this only \emph{partly}.
+\item Confident FPs: long plain-HTTP document/tracking URLs. FNs: HTTPS phishing on disposable hosts (to HP).
 \end{itemize}
-\end{columns}
 \end{frame}
 
 
@@ -210,13 +218,17 @@ Stability measured \emph{inside one source} cannot see a cue whose meaning flips
 \small
 \begin{tabular}{p{0.27\linewidth}p{0.66\linewidth}}
 \toprule
-Component & Definition (fixed before running, D-41) \\
+Component & Definition (fixed before running) \\
 \midrule
 \key{C1} cross-source stability & $S_f$ = share of 18 PI vectors (2 sources $\times$ 3 seeds $\times$ 3 folds) with $f$ in top-12 and PI$>$0; importance $I_f$ pooled over sources \\
+\addlinespace
 \key{C2} directional consistency & $r_{s,f}=2\,$AUC$-1$ per source; \textcolor{warn}{conflict} if signs differ and $|r|\ge0.10$ in both $\Rightarrow D_f=0$ \\
+\addlinespace
 \key{C3} unified ranking & $G_f = D_f\,(I_f+S_f)/2$; ablations XS-I ($I$) and XS-IS (no $D$) \\
+\addlinespace
 \key{C4} multi-objective budget & cross-source AP on FIT vs.\ extraction $\mu$s; cheapest $k$ within 0.01 AP of best \\
-\key{C5} generalization-aware ensemble & RF/LightGBM/LogReg soft votes; cheapest combination within 0.01 AP of best \\
+\addlinespace
+\key{C5} ensemble choice & RF/LightGBM/LogReg soft votes; cheapest combination within 0.01 AP of best \\
 \bottomrule
 \end{tabular}
 \vspace{2mm}
@@ -225,11 +237,11 @@ Selection uses labelled \textbf{FIT of both collections}; models are fitted on s
 \end{alertblock}
 \end{frame}
 
-\begin{frame}{C1--C2: the robust reversals include the most useful cue}
-\begin{columns}[T]
-\column{0.5\textwidth}
-\includegraphics[width=\linewidth]{fig_dagafs_scores.pdf}
-\column{0.5\textwidth}
+\begin{frame}{C1--C2: the highest-importance cue reverses direction}
+\begin{columns}[c]
+\column{0.58\textwidth}
+\includegraphics[width=\linewidth,height=0.82\textheight,keepaspectratio]{fig_dagafs_scores.pdf}
+\column{0.42\textwidth}
 \small
 \begin{itemize}
 \item Conflicts: \res{gConflictList}; sign kept in every bootstrap replicate (min.\ \res{gSignStabMin}).
@@ -240,68 +252,75 @@ Selection uses labelled \textbf{FIT of both collections}; models are fitted on s
 \end{frame}
 
 \begin{frame}{C4: selected budgets differ across rankings}
-\begin{columns}[T]
-\column{0.55\textwidth}
+\begin{columns}[c]
+\column{0.62\textwidth}
 \includegraphics[width=\linewidth]{fig_pareto.pdf}
-\column{0.45\textwidth}
+\column{0.38\textwidth}
 \small
 \begin{itemize}
-\item For evaluated DA-GAFS prefixes before F23 enters, FIT AP $\le$ \textcolor{warn}{\res{gAPnoTop}}; XS-I reaches \res{gAPbestI}.
+\item DA-GAFS stays \textcolor{warn}{below} the other rankings over most costs: before F23 enters, FIT AP $\le$ \res{gAPnoTop}; XS-I reaches \res{gAPbestI}.
 \item Rule picks $k^*$ = \key{\res{gKI}} (XS-I), \res{gKIS} (XS-IS), but \textcolor{warn}{\res{gK}} for DA-GAFS.
-\item F23 returns in the final DA-GAFS prefix. Prefixes change multiple features; no isolated F23 effect is established. At $k$=\res{gK}, XS-I and XS-IS coincide: C1 is not separable.
+\item At $k$=\res{gK}: XS-I = XS-IS, so C1 is not separable; the gate effectively removes only \res{rvGateOut}.
 \end{itemize}
 \end{columns}
 \end{frame}
 
 \begin{frame}{RQ6 results on target VAL (exploratory)}
+\vspace{-1mm}
 \centering\tiny
-\resizebox{\linewidth}{!}{\input{../manuscript/corrected/generated/tab_dagafs.tex}}
-\vspace{1mm}
-\small
+\resizebox{0.86\linewidth}{!}{\input{../manuscript/corrected/generated/tab_dagafs.tex}}
+\vspace{0.5mm}
+\footnotesize
 \begin{itemize}
-\item DA-GAFS point differences from ALL are within 0.01 F1 (no equivalence test): LightGBM HP$\rightarrow$EBBU \res{gDLDAALB} \res{gDLDAALBCI}.
-\item Post-hoc XS-I, \res{hKI} features at \res{hRelI}$\times$ extraction time: vs.\ source-only STABLE-PI HP$\rightarrow$EBBU \key{\res{gDRISTB}} (RF), \key{\res{gDLISTB}} (LightGBM); vs.\ ALL: RF \res{gDRIALB}, LightGBM \res{gDLIALB}. Budget and label access differ from STABLE-PI.
-\item C5 keeps a single \res{gGAE}; the 3-model minus selected F1 difference is \textcolor{warn}{\res{gDENS3B}} (HP$\rightarrow$EBBU).
+\item DA-GAFS vs.\ ALL: within 0.01 F1 (no equivalence test), same extraction cost.
+\item \textbf{Pooled FIT EBBU+HP} (same labels, used for training): LightGBM \key{\res{rvPoolLGBMEbbuF1}} on EBBU, \key{\res{rvPoolLGBMHpF1}} on HP (VAL, not a transfer).
+\item \textbf{Post-hoc} XS-I, \res{hKI} features, \res{hRelI}$\times$ extraction time. HP$\rightarrow$EBBU vs.\ ALL: RF \key{\res{gDRIALB}}, LightGBM \textcolor{warn}{\res{gDLIALB}}. vs.\ STABLE-PI (other budget and label access): \res{gDRISTB} / \res{gDLISTB}.
+\item C5 keeps a single \res{gGAE}; 3-model minus selected: \textcolor{warn}{\res{gDENS3B}} (HP$\rightarrow$EBBU).
 \end{itemize}
-\end{frame}
-
-\begin{frame}{Component findings}
-\begin{block}{What the ablations identify}
-\textbf{C1:} XS-I and XS-IS coincide at matched $k=\res{gK}$; the stability increment is not identified there. The compact post-hoc result belongs to pooled-importance XS-I.\\
-\textbf{C2/C3:} gate contrast on HP$\rightarrow$EBBU: RF \res{gDRDAISB} \res{gDRDAISBCI}; LightGBM \res{gDLDAISB} \res{gDLDAISBCI}. Effects differ by classifier; F23 remains selected.
-\end{block}
-\begin{block}{Selection and cost}
-\textbf{C4:} 35 features for DA-GAFS versus 12 for XS-I under per-ranking AP tolerance. Timing ratio covers parsing+extraction only.\\
-\textbf{C5:} FIT selects LightGBM alone; VAL compares that choice with the full ensemble. No causal attribution to LogReg is established.
-\end{block}
-\small\textbf{Limits:} labelled FIT of both collections; one split, three seeds; post-hoc compact-subset evaluation; no unseen third collection.
 \end{frame}
 
 % ------------------------------------------------------------------ DISCUSSION
 \section{Discussion}
 \begin{frame}{Discussion}
-\begin{block}{Did we get what we wanted?}
-Partly. STABLE-PI beat MEAN-PI in the hard direction, neutral in the other; a source-only compact model did \emph{not} keep ALL-feature transfer. With cross-source evidence a \res{hKI}-feature subset did, for RF. Gate effects differ by classifier. Error slices and HTTPS/host associations describe the benchmark; collection process, period and prevalence are not separated.
+\begin{block}{Did we get what we wanted? Partly.}
+\begin{itemize}\small
+\item STABLE-PI beat MEAN-PI in one direction only, barely above the all-phishing reference.
+\item No source-only compact model kept ALL-feature transfer; DA-GAFS as specified did not deliver one either.
+\item Only the \textbf{post-hoc} XS-I subset (labelled FIT of both collections) came close: above ALL for RF, below for LightGBM.
+\end{itemize}
 \end{block}
 \begin{block}{What we would do differently}
-Pre-register LogReg and the HTTPS rule as baselines; analyse class-conditional differences of both sources \emph{before} designing selectors; plan repeated FIT/VAL domain-group splits within EBBU/HP; report AP-based contrasts next to F1 to separate ranking from threshold transfer.
+\begin{itemize}\small
+\item Pre-register LogReg and the HTTPS rule; compare class-conditional features of both sources first.
+\item Repeat domain-group FIT/VAL splits; report AP contrasts next to F1.
+\end{itemize}
 \end{block}
-\small\textbf{Limits:} two older public datasets; one split, 3 seeds; CIs conditional on fitted models; RQ5 exploratory and post-freeze.
+\small\textbf{Limits:} two older datasets; one split, 3 seeds; largest domains sit in FIT; RQ5/RQ6 exploratory.
 \end{frame}
 
 % ------------------------------------------------------------------ FUTURE WORK
 \section{Future Work}
-\begin{frame}{Future work}
+\begin{frame}{Future work (within EBBU/HP)}
 \begin{enumerate}
-\item \key{Split sensitivity}: repeated domain-group FIT/VAL splits within EBBU/HP; keep frozen TEST out of model choice.
-\item \key{Conditional direction}: replace the marginal gate by sign agreement of attributions within slices, or a soft penalty.
-\item \key{Evaluation weights}: compare URL-weighted and domain-balanced results; assess operating thresholds separately.
-\item \key{Threshold transfer}: label-free recalibration from target score distributions, compared with UDA under the same domain-disjoint splits.
+\item \key{Split sensitivity}: repeated domain-group FIT/VAL splits; frozen TEST stays out of model choice.
+\item \key{Conditional direction}: replace the marginal gate by slice-wise sign agreement or a soft penalty.
+\item \key{Evaluation weights}: URL-weighted vs.\ domain-balanced results and operating thresholds.
+\item \key{Threshold transfer}: label-free recalibration, compared with UDA on the same splits.
 \end{enumerate}
+\end{frame}
+
+% ------------------------------------------------------------------ CONCLUSION
+\section{Conclusion}
+\begin{frame}{Conclusion}
+\begin{itemize}
+\item Transfer is \key{asymmetric}: LightGBM ALL F1 \res{F1ABLGBMALL} (EBBU$\rightarrow$HP) vs.\ \textcolor{warn}{\res{F1BALGBMALL}} (reverse).
+\item Stability ranking helps in the hard direction through \key{one swapped feature}; ALL stays better.
+\item Cost savings are modest and mostly extraction; single-URL timing is noisy.
+\item Removing HTTPS lowers transfer F1; some host cues reverse; the error slices fit this only partly.
+\item DA-GAFS (\res{gK}/37 features) shows \textcolor{warn}{no clear gain} over ALL; pooling the same labels for training does far better (exploratory, VAL).
+\end{itemize}
 \vspace{1em}
-\begin{block}{Take-home}
-Lexical detectors transfer \emph{asymmetrically}. Pooled-importance XS-I is a promising post-hoc compact subset here. Direction reversals alone do not establish which features should be excluded; claims remain restricted to EBBU/HP.
-\end{block}
+\small Claims are restricted to EBBU/HP; no universal selector superiority and no improvement over UDA is claimed.
 \end{frame}
 
 \begin{frame}
@@ -317,15 +336,9 @@ Lexical detectors transfer \emph{asymmetrically}. Pooled-importance XS-I is a pr
 \item Development loader refuses TEST; TEST labels in a separate vault read only by the evaluator.
 \item Freeze manifest hashes code, configs, splits, features and all bundles (hash \texttt{\res{freezeHash}}) before TEST.
 \item Nested CV: PI recomputed on outer-train only; final PI on full FIT.
-\item RQ5/RQ6 use FIT/VAL only; tests fail if they touch the TEST vault. RQ6 spec fixed in D-41; post-hoc part labelled D-42.
+\item RQ5/RQ6 use FIT/VAL only; tests fail if they touch the TEST vault. RQ6 specified before its runs; compact subsets are post-hoc.
 \item Target VAL reproduces target TEST: LightGBM \res{xLGBMTgtA} vs.\ \res{F1ABLGBMALL} (EBBU$\rightarrow$HP), \res{xLGBMTgtB} vs.\ \res{F1BALGBMALL} (HP$\rightarrow$EBBU).
 \end{itemize}
-\end{frame}
-
-\begin{frame}{Backup: RQ4 attributions (exploratory corrected SHAP)}
-\centering
-\includegraphics[width=\textwidth]{fig_shap.pdf}
-\small Source vs.\ target rank agreement: Spearman $\rho$ \res{rhoMin}--\res{rhoMax}. Descriptive, not causal.
 \end{frame}
 
 \end{document}

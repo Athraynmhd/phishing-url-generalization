@@ -1,0 +1,65 @@
+key,value,provenance
+rvMaxSwap,1,bundle metadata feature_ids
+rvTrivA,0.689,"summary.csv prevalence, 2p/(1+p)"
+rvStGapRF,+0.008,summary.csv f1_mean minus trivial
+rvMeanRF,0.639,summary.csv f1_mean
+rvStableRF,0.697,summary.csv f1_mean
+rvDAPRF,+0.007,summary.csv AP STABLE-MEAN
+rvDMCCRF,+0.022,summary.csv MCC STABLE-MEAN
+rvStGapL,+0.007,summary.csv f1_mean minus trivial
+rvMeanL,0.619,summary.csv f1_mean
+rvStableL,0.697,summary.csv f1_mean
+rvDAPL,+0.018,summary.csv AP STABLE-MEAN
+rvDMCCL,+0.042,summary.csv MCC STABLE-MEAN
+rvMaxFitA,"1,341",splits.parquet FIT largest group
+rvMaxTestA,6,splits.parquet TEST largest group
+rvShareFitA,4.8,splits.parquet FIT largest group share (%)
+rvMaxFitB,"8,231",splits.parquet FIT largest group
+rvMaxTestB,35,splits.parquet TEST largest group
+rvShareFitB,18.3,splits.parquet FIT largest group share (%)
+rvBkExtMin,27,benchmark.csv t4 batch1024 extract saving
+rvBkExtMax,41,benchmark.csv t4 batch1024 extract saving
+rvBkPredMed,0.6,"benchmark.csv t4 batch1024 predict saving, median"
+rvBkEeMin,-1,benchmark.csv t4 batch1024 end_to_end saving
+rvBkEeMax,59,benchmark.csv t4 batch1024 end_to_end saving
+rvOneExt,75,benchmark.csv t1 batch1 A LGBM STABLE extract saving
+rvOneEe,286,benchmark.csv t1 batch1 A LGBM STABLE e2e saving
+rvGateOut,\texttt{host\_label\_count},"features.csv: kept by XS-IS, dropped by DA-GAFS"
+rvGateIn,\texttt{has\_userinfo},"features.csv: kept by DA-GAFS, dropped by XS-IS"
+rvShapSrcA,"\texttt{subdomain\_label\_count}, \texttt{slash\_count}, \texttt{is\_https}",corrected shap_summary.csv top10
+rvShapTgtA,\texttt{is\_https},corrected shap_summary.csv top10
+rvShapSrcB,"\texttt{host\_length}, \texttt{subdomain\_label\_count}, \texttt{dot\_count}",corrected shap_summary.csv top10
+rvShapTgtB,\texttt{host\_length},corrected shap_summary.csv top10
+rvRhoSeedMin,0.997,corrected shap_compare.csv
+rvNormAARF,0.661,"summary.csv f1_mean, (F1-2p/(1+p))/(1-2p/(1+p))"
+rvMccAARF,0.774,summary.csv f1_max mcc_mean
+rvFprAARF,14.0,summary.csv f1_max fpr_mean (%)
+rvNormAALGBM,0.683,"summary.csv f1_mean, (F1-2p/(1+p))/(1-2p/(1+p))"
+rvMccAALGBM,0.789,summary.csv f1_max mcc_mean
+rvFprAALGBM,12.6,summary.csv f1_max fpr_mean (%)
+rvNormABRF,0.666,"summary.csv f1_mean, (F1-2p/(1+p))/(1-2p/(1+p))"
+rvMccABRF,0.808,summary.csv f1_max mcc_mean
+rvFprABRF,6.1,summary.csv f1_max fpr_mean (%)
+rvNormABLGBM,0.684,"summary.csv f1_mean, (F1-2p/(1+p))/(1-2p/(1+p))"
+rvMccABLGBM,0.819,summary.csv f1_max mcc_mean
+rvFprABLGBM,5.4,summary.csv f1_max fpr_mean (%)
+rvNormBBRF,0.821,"summary.csv f1_mean, (F1-2p/(1+p))/(1-2p/(1+p))"
+rvMccBBRF,0.891,summary.csv f1_max mcc_mean
+rvFprBBRF,4.7,summary.csv f1_max fpr_mean (%)
+rvNormBBLGBM,0.831,"summary.csv f1_mean, (F1-2p/(1+p))/(1-2p/(1+p))"
+rvMccBBLGBM,0.895,summary.csv f1_max mcc_mean
+rvFprBBLGBM,5.8,summary.csv f1_max fpr_mean (%)
+rvNormBARF,0.159,"summary.csv f1_mean, (F1-2p/(1+p))/(1-2p/(1+p))"
+rvMccBARF,0.511,summary.csv f1_max mcc_mean
+rvFprBARF,16.8,summary.csv f1_max fpr_mean (%)
+rvNormBALGBM,0.322,"summary.csv f1_mean, (F1-2p/(1+p))/(1-2p/(1+p))"
+rvMccBALGBM,0.566,summary.csv f1_max mcc_mean
+rvFprBALGBM,20.8,summary.csv f1_max fpr_mean (%)
+rvPoolRFEbbuF1,0.896,"pooled/metrics.csv target-VAL F1, mean of seeds"
+rvPoolRFEbbuMcc,0.778,pooled/metrics.csv target-VAL MCC
+rvPoolRFHpF1,0.950,"pooled/metrics.csv target-VAL F1, mean of seeds"
+rvPoolRFHpMcc,0.872,pooled/metrics.csv target-VAL MCC
+rvPoolLGBMEbbuF1,0.900,"pooled/metrics.csv target-VAL F1, mean of seeds"
+rvPoolLGBMEbbuMcc,0.786,pooled/metrics.csv target-VAL MCC
+rvPoolLGBMHpF1,0.951,"pooled/metrics.csv target-VAL F1, mean of seeds"
+rvPoolLGBMHpMcc,0.877,pooled/metrics.csv target-VAL MCC

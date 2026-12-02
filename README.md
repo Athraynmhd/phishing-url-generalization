@@ -146,6 +146,8 @@ dan transfer diukur pada target VAL. Setiap run disimpan di `artifacts/extension
 `cd manuscript/corrected; latexmk -pdf main.tex` dan `cd slides; latexmk -pdf slides.tex`.
 Naskah `manuscript/corrected/` kini adalah versi final yang diedit langsung. `notebooks/build_corrected_manuscript.py`
 adalah generator historis dan akan membuat bundle baru dari `manuscript/`, bukan menimpa versi ini.
+Angka post-hoc deskriptif (D-46: `review_macros.tex`, `tab_swap.tex`, Fig. 1) dibuat ulang dengan
+`python notebooks/build_review_macros.py`.
 
 ## RQ6: DA-GAFS, lima komponen arahan pembimbing (D-41, D-42)
 

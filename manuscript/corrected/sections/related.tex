@@ -5,20 +5,4 @@
 
 \textit{Adjacent feature-stability research.} Misiek and Hyla~\cite{misiek2026} study an XGBoost-based detector with cross-dataset importance criteria and computational comparisons. Their selection considers importance across datasets (Sec.~II-B), which differs from our source-domain PI ranking. Kanon~\textit{et al.}~\cite{kanon2026} likewise connect feature stability with external evaluation. Stability and cost criteria therefore appear in prior work. Our source-only stage differs in the source of selection evidence and the matched-budget, bidirectional domain-disjoint comparison. DA-GAFS adopts cross-dataset importance in the spirit of~\cite{misiek2026} and adds an explicit test of directional consistency, a cost-aware budget and a cost-aware ensemble choice, each ablated. We claim no universal priority.
 
-\begin{table}[t]
-\caption{Roles of the two primary papers and the question evaluated here. Entries distinguish scope, not comparative performance.}
-\label{tab:positioning}
-\centering\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.22\columnwidth}>{\raggedright\arraybackslash}p{0.31\columnwidth}>{\raggedright\arraybackslash}p{0.35\columnwidth}}
-\toprule
-Study & Role in this project & Boundary of the comparison \\
-\midrule
-S.-Paniagua et al. (2022) & URL classifiers, login representativeness & PILU differs from EBBU/HP; no exact replication \\
-Rashid et al. (2024) & Transfer problem, UDA, HP & Target-informed adaptation; no UDA baseline here \\
-This study & Source-only ranking (frozen) and DA-GAFS (exploratory) & Matched-$k$ selectors, domain groups, fixed source thresholds, two directions; DA-GAFS uses labelled FIT of both collections \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\textit{Evaluation validity.} Leakage and a mismatch between the test population and the scientific claim can invalidate apparently strong results~\cite{kapoor2023}. We specify source-only nested selection, domain grouping, source-locked thresholds and bounded claims to make these assumptions inspectable. PI, RF, LightGBM and TreeExplainer are established components whose original provenance is preserved in the repository; combining them does not establish a novel learning algorithm. STABLE-PI and DA-GAFS are explicit ranking heuristics, without a transferred theoretical guarantee of feature-selection consistency.
+\textit{Evaluation validity.} Leakage and a mismatch between the test population and the scientific claim can invalidate apparently strong results~\cite{kapoor2023}. PI, RF, LightGBM and TreeExplainer are established components, and STABLE-PI and DA-GAFS are explicit ranking heuristics without a theoretical guarantee of selection consistency.

@@ -265,3 +265,11 @@ Semuanya memerlukan protokol v2 dan holdout baru.
 
 - URL-weighted F1 LightGBM ALL EBBU→HP naik 0,902→0,922, sedangkan domain-balanced F1 turun 0,872→0,796 (semua dari macro hasil tersimpan). Pembobotan domain memberi bobot total sama pada tiap domain; ini bukan rata-rata F1 per domain. Jadi kesimpulan transfer bergantung pada unit pembobotan.
 - RF ALL EBBU→HP memiliki recall 0,017 pada threshold yang dibatasi FPR source VAL ≤1%. F1 0,917 memakai threshold F1-max yang berbeda. Jangan memakai skor F1-max untuk menjanjikan recall pada operating point lain.
+
+
+## Tambahan D-47 (2 Desember 2026): pertanyaan yang mungkin muncul
+
+- **"Kenapa pooled jauh lebih baik dari DA-GAFS, dan apa artinya?"** Pooled melatih satu model 37 fitur pada FIT EBBU+HP: F1 VAL LightGBM 0,900 (EBBU) dan 0,951 (HP). DA-GAFS memakai label yang sama hanya untuk memilih fitur dan model, dan tetap setara ALL source-only (0,789 dan 0,928). Jadi label target lebih berguna sebagai data latih daripada sebagai sinyal seleksi. Ini hasil eksploratif, satu split VAL, bukan transfer. Jangan klaim DA-GAFS berguna untuk kinerja; paling jauh ia alat diagnosis arah yang berbalik.
+- **"Apakah kenaikan F1 EBBU→HP berarti transfer lebih baik?"** Tidak sepenuhnya. HP punya porsi phishing lebih tinggi (0,604 vs 0,526). F1 ternormalisasi 0,684 (HP) vs 0,683 (internal), jadi kenaikan F1 sebagian besar efek prevalensi. MCC (0,819 vs 0,789) dan FPR (5,4% vs 12,6%) masih sedikit lebih baik; jangan bilang selisihnya hilang total.
+- **"STABLE-PI hanya tukar satu fitur dan hampir sama dengan semua-phishing?"** Benar dan sudah ditulis (D-46). Semua-phishing F1 0,689 pada EBBU. Jangan menyebut F1 itu "sama dengan tebakan semua phishing": MCC model masih jauh di atas 0.
+- **Batas klaim:** ada pilot lain (netralisasi skema penuh, cap URL per domain, split berulang, EM prior shift) yang dihitung di TEST v1 dan tidak boleh dikutip sebagai hasil konfirmatori. Hanya F1_norm/MCC/FPR dari ringkasan tersimpan dan pooled di VAL (D-47) yang ada di paper.
