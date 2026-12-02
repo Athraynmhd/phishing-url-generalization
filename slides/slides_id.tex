@@ -1,0 +1,308 @@
+% Presentasi akhir, versi Bahasa Indonesia: 10 menit (5 menit per pembicara) + tanya jawab.
+% Angka hanya berasal dari makro manuskrip yang dibuat otomatis (sama dengan slides.tex).
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{default}
+\usecolortheme{dove}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill\scriptsize\color{gray}\insertsectionhead\quad\insertframenumber/\inserttotalframenumber\hspace{3mm}\vspace{2mm}}
+\setbeamerfont{frametitle}{series=\bfseries}
+\usepackage[indonesian]{babel}
+\usepackage{booktabs,graphicx,tikz,array}
+\usefonttheme{serif}
+\usepackage{newtxtext,newtxmath}
+\renewcommand{\ttdefault}{\rmdefault}
+\usetikzlibrary{positioning,arrows.meta}
+\graphicspath{{../manuscript/corrected/generated/}}
+\input{../manuscript/corrected/generated/macros.tex}
+\input{../manuscript/corrected/generated/ext_macros.tex}
+\input{../manuscript/corrected/generated/dagafs_macros.tex}
+\input{../manuscript/corrected/generated/review_macros.tex}
+\definecolor{acc}{HTML}{2a78d6}
+\definecolor{warn}{HTML}{eb6834}
+\newcommand{\key}[1]{{\color{acc}\textbf{#1}}}
+
+\title{DA-GAFS}
+\subtitle{Transfer Asimetris, Isyarat Berbalik, dan Batas Seleksi Fitur DA-GAFS\\untuk Deteksi URL Phishing Lintas Sumber}
+\author{Athar Rayyan Muhammad \and Mosa Ebrahemi}
+\institute{Program Studi Magister Kecerdasan Buatan, Universitas Syiah Kuala, Banda Aceh, Indonesia\\[1mm]
+\small Kategori proyek: General Machine Learning (proyek aplikasi)}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+% ================================================================== PEMBICARA 1 (+/- 5 menit)
+\section{Pembicara 1}
+
+\begin{frame}{Motivasi dan pertanyaan penelitian}
+\begin{itemize}
+\item Filter URL memblokir tautan \emph{sebelum} halaman dimuat: tanpa fetch, tanpa DNS.
+\item Model dilatih pada satu dataset berlabel, lalu dipakai pada \key{trafik lain}. Akurasi yang dipublikasikan umumnya hanya di \emph{dalam} satu koleksi.
+\item \key{Tujuan}: fitur leksikal mana yang tetap berguna saat pindah ke koleksi lain?
+\end{itemize}
+\vspace{2mm}
+\small
+\begin{tabular}{>{\bfseries}l l}
+\toprule
+\multicolumn{2}{l}{\textit{Tahap 1: dibekukan, hanya sumber, TEST dievaluasi sekali}}\\
+RQ1 & Seberapa besar penurunan RF/LightGBM di sumber lain (domain terpisah)?\\
+RQ2 & Apakah STABLE-PI lebih baik dari MEAN-PI pada jumlah fitur $k$ yang sama?\\
+RQ3--4 & Berapa penghematan biaya, dan fitur apa yang diandalkan model (SHAP)?\\
+\midrule
+\multicolumn{2}{l}{\textit{Tahap 2: eksploratif, FIT/VAL saja}}\\
+RQ5 & \emph{Mengapa} transfer gagal? Baseline, ablasi, analisis error.\\
+RQ6 & Apakah DA-GAFS (5 komponen) lebih baik bila label kedua koleksi dipakai?\\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Penelitian terkait dan celah}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.32\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}}
+\toprule
+Studi & Isi & Perbedaan kami \\
+\midrule
+S\'anchez-Paniagua dkk.\ 2022 (IEEE Access) & RF, LightGBM, TF-IDF+LR pada URL & Asal dua classifier pembanding; dataset lain, uji lintas koleksi \\
+Rashid dkk.\ 2024 (Computer Networks) & Transfer lintas dataset; \key{UDA} memakai data target tanpa label; sumber data HP & Tahap 1 tanpa data target; split per domain \\
+Misiek \& Hyla 2026; Kanon dkk.\ 2026 & Stabilitas fitur lintas dataset; biaya & DA-GAFS menambah uji \key{arah}, budget sadar biaya, ensemble \\
+\bottomrule
+\end{tabular}
+\vspace{3mm}
+\begin{block}{Celah}
+Dengan hanya data sumber, apakah \emph{stabilitas} importance membantu transfer pada budget yang \emph{sama}? Split acak per URL membocorkan domain; kami memisah per domain terdaftar.
+\end{block}
+\end{frame}
+
+\begin{frame}{Data: dua koleksi publik, dibuat bebas tumpang-tindih domain}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{itemize}
+\item \key{EBBU-2017}: \res{nAn} URL\\ \key{HP} (HISPAR--Phishstats): \res{nBn} URL
+\item Kanonikalisasi offline, hapus duplikat, domain terdaftar dari PSL beku
+\item \res{sharedGroups} domain ada di keduanya $\Rightarrow$ \key{dihapus dari keduanya}
+\item Kohort: \res{cAn} (EBBU), \res{cBn} (HP)
+\item FIT/VAL/TEST $\approx$ 60/20/20, \key{tidak ada domain yang sama} antar partisi
+\end{itemize}
+\column{0.5\textwidth}
+\scriptsize
+\resizebox{\linewidth}{!}{\input{../manuscript/corrected/generated/tab_attrition.tex}}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Metode: pipeline hanya-sumber, dibekukan sebelum TEST}
+\centering
+\begin{tikzpicture}[node distance=4mm and 5mm, every node/.style={draw, rounded corners, align=center, font=\scriptsize, minimum height=9mm, fill=gray!8}, >={Stealth}]
+\node (u) {String URL};
+\node[right=of u] (f) {37 fitur\\leksikal};
+\node[right=of f] (pi) {Permutation\\importance,\\3 fold domain};
+\node[right=of pi] (sel) {MEAN-PI / STABLE-PI\\budget $k$ lewat\\nested CV};
+\node[right=of sel] (m) {RF / LightGBM\\3 seed};
+\node[below=8mm of m] (t) {Ambang dari\\\textbf{VAL sumber}};
+\node[left=of t] (fr) {Freeze\\(hash semua)};
+\node[left=of fr] (ev) {TEST sekali:\\sumber + target};
+\draw[->] (u)--(f); \draw[->] (f)--(pi); \draw[->] (pi)--(sel); \draw[->] (sel)--(m); \draw[->] (m)--(t); \draw[->] (t)--(fr); \draw[->] (fr)--(ev);
+\end{tikzpicture}
+\vspace{5mm}
+\begin{itemize}\small
+\item \key{MEAN-PI}: urut menurut rata-rata PI. \key{STABLE-PI}: urut menurut berapa fold fitur masuk 12 besar dengan PI$>$0.
+\item \key{$k$ yang sama}: STABLE vs.\ MEAN pada $k$ sama memisahkan efek aturan ranking dari efek jumlah fitur.
+\item Ketidakpastian: \key{bootstrap klaster domain} berpasangan (\res{nBoot} resample).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{DA-GAFS: lima komponen (tahap 2, eksploratif)}
+\small
+\begin{tabular}{p{0.28\linewidth}p{0.64\linewidth}}
+\toprule
+Komponen & Isi (ditetapkan sebelum dijalankan) \\
+\midrule
+\key{C1} stabilitas lintas sumber & Porsi 18 vektor PI (2 sumber $\times$ 3 seed $\times$ 3 fold) di mana fitur masuk 12 besar \\
+\key{C2} konsistensi arah & \textcolor{warn}{Konflik} bila arah hubungan fitur--label berlawanan di dua sumber \\
+\key{C3} ranking gabungan & Importance + stabilitas, dikali gerbang arah \\
+\key{C4} budget multi-tujuan & $k$ termurah yang AP lintas sumbernya $\le$0.01 dari terbaik \\
+\key{C5} pilihan ensemble & Kombinasi RF/LightGBM/LogReg termurah dalam 0.01 AP \\
+\bottomrule
+\end{tabular}
+\vspace{3mm}
+\begin{alertblock}{Catatan penting}
+DA-GAFS memakai \textbf{label FIT kedua koleksi} untuk memilih fitur, jadi bukan transfer murni. Diuji di VAL target; TEST tidak pernah dibaca.
+\end{alertblock}
+\end{frame}
+
+% ================================================================== PEMBICARA 2 (+/- 5 menit)
+\section{Pembicara 2}
+
+\begin{frame}{RQ1: transfer tidak simetris}
+\centering
+\includegraphics[width=0.9\textwidth]{fig_f1.pdf}
+\small
+\begin{itemize}
+\item EBBU$\rightarrow$HP: LightGBM F1 \res{F1AALGBMALL} internal $\rightarrow$ \key{\res{F1ABLGBMALL}} di HP. Setelah dinormalisasi prevalensi: \res{rvNormAALGBM} vs.\ \res{rvNormABLGBM}, jadi kenaikan F1 sebagian besar efek prevalensi.
+\item HP$\rightarrow$EBBU: \res{F1BBLGBMALL} $\rightarrow$ \textcolor{warn}{\textbf{\res{F1BALGBMALL}}} (turun \res{DropBLGBMALL} poin persen).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{RQ2: stabilitas hanya membantu di arah sulit, lewat satu fitur}
+\small Selisih F1 TEST STABLE-PI $-$ MEAN-PI ($k$ sama). HP$\rightarrow$EBBU: RF \key{\res{DeltaBARF}}, LightGBM \key{\res{DeltaBALGBM}}. EBBU$\rightarrow$HP: \res{DeltaABRF} / \res{DeltaABLGBM}.
+\vspace{2mm}
+
+\centering\scriptsize
+\textbf{Post-hoc: fitur yang hanya dipilih satu ranking}\\[1mm]
+\input{../manuscript/corrected/generated/tab_swap.tex}
+\vspace{2mm}
+\begin{itemize}\small
+\item Kedua ranking hanya berbeda \key{satu fitur}.
+\item Menebak ``semua phishing'' di EBBU memberi F1 \key{\res{rvTrivA}}: MEAN-PI di bawahnya, STABLE-PI hanya sedikit di atasnya. Semua 37 fitur tetap lebih baik.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{RQ3--RQ4: biaya dan atribusi}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{block}{RQ3: penghematan kecil dan berisik}
+\small
+\begin{itemize}
+\item Satu URL: \res{relLatB1Min}--\res{relLatB1Max} dari waktu ALL.
+\item Batch 1024: hemat ekstraksi \res{rvBkExtMin}--\res{rvBkExtMax}~$\mu$s per URL.
+\item Pengukuran satu URL tidak stabil; rasio hanya indikatif.
+\end{itemize}
+\end{block}
+\column{0.5\textwidth}
+\begin{block}{RQ4: SHAP (deskriptif, bukan kausal)}
+\small
+\begin{itemize}
+\item Fitur teratas EBBU: \res{rvShapSrcA}.
+\item HP: \res{rvShapSrcB}.
+\item Korelasi peringkat sumber--target $\rho$ \res{rhoMin}--\res{rhoMax}.
+\end{itemize}
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{RQ5: mengapa transfer gagal (eksploratif, VAL)}
+\begin{columns}[c]
+\column{0.55\textwidth}
+\includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{fig_eda.pdf}
+\column{0.45\textwidth}
+\small
+\begin{itemize}
+\item Satu aturan \key{``bukan HTTPS $\Rightarrow$ phishing''} sudah mencapai F1 \res{xRuleTgtA} di HP.
+\item \res{xNFlip}/\res{xNEda} fitur berbalik arah, mis.\ jumlah subdomain: EBBU $d{=}$\res{xdF23A}, HP $d{=}$\res{xdF23B}.
+\item EBBU$\rightarrow$HP melewatkan \key{\res{xAHttpsHTTPSFNR}\%} phishing HTTPS.
+\item Fitur berbalik hanya menjelaskan error \emph{sebagian}.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{RQ6: DA-GAFS dibanding ALL dan model gabungan (VAL)}
+\vspace{-1mm}
+\centering\tiny
+\resizebox{0.84\linewidth}{!}{\input{../manuscript/corrected/generated/tab_dagafs.tex}}
+\vspace{0.5mm}
+\footnotesize
+\begin{itemize}
+\item DA-GAFS menyimpan \res{gK}/37 fitur, selisih F1 dengan ALL $\le$0.01: \textcolor{warn}{tidak ada keunggulan jelas}.
+\item Label yang sama dipakai untuk \key{melatih} model gabungan (FIT EBBU+HP): F1 \key{\res{rvPoolLGBMEbbuF1}} di EBBU, \key{\res{rvPoolLGBMHpF1}} di HP (bukan transfer).
+\item \textbf{Post-hoc} XS-I: \res{hKI} fitur, \res{hRelI}$\times$ waktu ekstraksi; perlu diuji ulang.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Diskusi dan pekerjaan lanjutan}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{block}{Apakah tujuan tercapai? Sebagian.}
+\small
+\begin{itemize}
+\item STABLE-PI menang hanya di satu arah, tipis di atas tebakan ``semua phishing''.
+\item Tidak ada subset kecil yang menyamai 37 fitur.
+\item Label target lebih berguna untuk melatih daripada untuk memilih fitur.
+\item Yang akan diubah: tetapkan baseline sederhana sejak awal; ulangi split.
+\end{itemize}
+\end{block}
+\column{0.5\textwidth}
+\begin{block}{Pekerjaan lanjutan}
+\small
+\begin{enumerate}
+\item Split domain berulang dengan protokol baru.
+\item Gerbang arah per irisan data, bukan global.
+\item Kalibrasi ulang ambang tanpa label target.
+\item Ulangi pengukuran biaya.
+\end{enumerate}
+\end{block}
+\end{columns}
+\vspace{2mm}
+\small\textbf{Batasan:} dua dataset lama, satu split, 3 seed; RQ5--RQ6 eksploratif.
+\end{frame}
+
+\begin{frame}{Kesimpulan}
+\begin{itemize}
+\item Transfer \key{tidak simetris}: F1 LightGBM \res{F1ABLGBMALL} (EBBU$\rightarrow$HP) vs.\ \textcolor{warn}{\res{F1BALGBMALL}} (sebaliknya); kenaikan ke HP sebagian besar efek prevalensi.
+\item Stabilitas membantu di arah sulit hanya lewat \key{satu fitur}; 37 fitur tetap lebih baik.
+\item Sebagian isyarat (HTTPS, jumlah subdomain) adalah artefak koleksi dan bisa berbalik arah.
+\item DA-GAFS \textcolor{warn}{tidak unggul jelas}; melatih dengan label kedua koleksi jauh lebih baik (eksploratif).
+\end{itemize}
+\vspace{1em}
+\small Klaim terbatas pada EBBU/HP; tidak ada klaim selector unggul secara umum atau lebih baik dari UDA.
+\end{frame}
+
+\begin{frame}
+\centering\Large Terima kasih. Pertanyaan?
+\end{frame}
+
+% ================================================================== CADANGAN (untuk tanya jawab)
+\appendix
+\section{Cadangan}
+
+\begin{frame}{Cadangan: kontrol protokol}
+\small
+\begin{itemize}
+\item Loader pengembangan menolak TEST; label TEST disimpan terpisah dan hanya dibaca evaluator.
+\item Manifest freeze meng-hash kode, konfigurasi, split, fitur, dan semua model (hash \texttt{\res{freezeHash}}) sebelum TEST.
+\item Nested CV: PI dihitung ulang hanya pada outer-train.
+\item RQ5/RQ6 hanya FIT/VAL; tes gagal bila menyentuh TEST.
+\item VAL target mereproduksi TEST target: LightGBM \res{xLGBMTgtA} vs.\ \res{F1ABLGBMALL} (EBBU$\rightarrow$HP), \res{xLGBMTgtB} vs.\ \res{F1BALGBMALL} (HP$\rightarrow$EBBU).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Cadangan: baseline dan ablasi HTTPS (VAL)}
+\centering\scriptsize
+\input{../manuscript/corrected/generated/tab_baseline.tex}
+\vspace{2mm}
+\begin{itemize}\small
+\item LogReg baik di dalam sumber, tetapi EBBU$\rightarrow$HP F1 \res{xLRTgtA} dengan AUC \res{xLRTgtAUCA}: urutan skor berpindah, \key{ambangnya tidak}.
+\item Tanpa HTTPS, F1 transfer turun (ALL $-$ tanpa HTTPS: \res{xDLGBMnoHA} / \res{xDLGBMnoHB}, LightGBM).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Cadangan: analisis error per irisan}
+\centering
+\resizebox{0.6\linewidth}{!}{\input{../manuscript/corrected/generated/tab_slices.tex}}
+\vspace{2mm}
+\begin{itemize}\small
+\item HP$\rightarrow$EBBU melewatkan \res{xBSub1FNR}\% phishing dengan satu subdomain, \res{xBSub0FNR}\% tanpa subdomain; menandai \res{xBSub0FPR}\% URL benign tanpa subdomain.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Cadangan: SHAP dan latensi}
+\begin{columns}[c]
+\column{0.5\textwidth}
+\includegraphics[width=\linewidth]{fig_shap.pdf}
+\column{0.5\textwidth}
+\includegraphics[width=\linewidth]{fig_latency.pdf}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Cadangan: DA-GAFS C1--C2 dan C4}
+\begin{columns}[c]
+\column{0.5\textwidth}
+\includegraphics[width=\linewidth,height=0.7\textheight,keepaspectratio]{fig_dagafs_scores.pdf}
+\column{0.5\textwidth}
+\includegraphics[width=\linewidth]{fig_pareto.pdf}
+\end{columns}
+\small Konflik arah: \res{gConflictList}. Budget terpilih: XS-I \res{gKI}, XS-IS \res{gKIS}, DA-GAFS \res{gK}.
+\end{frame}
+
+\end{document}

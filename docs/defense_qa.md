@@ -7,7 +7,7 @@ klaim, bukan kegagalan memenuhi jumlah dataset.
 
 # Persiapan diskusi dengan pembimbing
 
-Judul: **DA-GAFS: Direction- and Generalization-Aware Feature Selection for Cross-Source Phishing URL Detection**
+Judul: **Asymmetric Transfer, Reversed Cues and the Limits of DA-GAFS Feature Selection for Cross-Source Phishing URL Detection**
 Kategori: General Machine Learning (application project)
 
 Angka di dokumen ini disalin dari `manuscript/corrected/generated/macros.tex`, `ext_macros.tex` dan `dagafs_macros.tex`
